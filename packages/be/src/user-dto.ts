@@ -2,14 +2,14 @@ import { Database } from 'bun:sqlite';
 import { randomUUID } from 'crypto';
 
 type User = {
-  id: string,
-  email: string,
-  password_hash: string,
-}
+  id: string;
+  email: string;
+  password_hash: string;
+};
 
 type UserWithoutId = Omit<User, 'id' | 'password_hash'> & {
-  password: string,
-}
+  password: string;
+};
 
 const db = new Database('db.sqlite');
 
@@ -28,12 +28,12 @@ export const userDTO = {
   },
   createUser: async (user: UserWithoutId) => {
     const password_hash = await Bun.password.hash(user.password);
-    
+
     try {
       const query = db.query(
-        'INSERT INTO users (id, email, password_hash) VALUES ($id, $email, $password_hash) RETURNING *'
+        'INSERT INTO users (id, email, password_hash) VALUES ($id, $email, $password_hash) RETURNING *',
       );
-      
+
       return query.get({
         $id: randomUUID(),
         $email: user.email,
@@ -45,5 +45,5 @@ export const userDTO = {
   },
   verifyPassword: async (password: string, hash: string) => {
     return await Bun.password.verify(password, hash);
-  }
-}
+  },
+};

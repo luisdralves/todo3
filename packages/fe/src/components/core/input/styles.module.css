@@ -1,0 +1,13 @@
+.input {
+  appearance: none;
+  border: none;
+  outline: none;
+  background: none;
+  font-family: inherit;
+  padding: 0;
+  height: 1rem;
+
+  &:focus {
+    color: #fffa;
+  }
+}

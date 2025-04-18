@@ -1,0 +1,27 @@
+:root {
+  font-family: 'Courier Prime', monospace;
+  font-weight: 400;
+  font-size: 20px;
+  font-style: normal;
+
+  color-scheme: dark;
+  color: #fff;
+  background-color: #000;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 1280px;
+  width: 100vw;
+  min-height: 100vh;
+  white-space: pre;
+}
+
+* {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1;
+}
