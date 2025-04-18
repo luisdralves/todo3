@@ -1,12 +1,12 @@
 import { Button } from '../core/button';
-import { ItemType, ListType } from '../../types';
+import { ListType } from '../../types';
 import { Item } from '../item';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 
 type Props = ListType & {
   deleteList: (listId: string) => void;
-  updateItem: (listId: string, itemId: string, item: ItemType) => void;
-  deleteItem: (listId: string, itemId: string) => void;
+  updateItem: (itemId: string, label?: string, checked?: boolean) => void;
+  deleteItem: (itemId: string) => void;
   addItem: (listId: string) => void;
   horizontalBorder: string;
   listWidthCh: number;
@@ -37,17 +37,22 @@ export const List = ({
 
       <div ref={ref}>
         {list.items.map(item => (
-          <Item key={item.id} listId={list.id} updateItem={updateItem} deleteItem={deleteItem} {...item} />
+          <Item key={item.id} updateItem={updateItem} deleteItem={deleteItem} {...item} />
         ))}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'max-content max-content 1fr max-content max-content' }}>
-        <span>| </span>
+      <div style={{ display: 'grid', gridTemplateColumns: 'max-content max-content 1fr max-content' }}>
+        <span>| - </span>
         <Button onClick={() => addItem(list.id)} style={{ textDecoration: 'underline' }}>
           Add item
         </Button>
-        <span> </span>
-        <i>{list.createdAt.toLocaleDateString()}</i>
+        <span />
+        <span> |</span>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr max-content max-content' }}>
+        <span>| </span>
+        <i>{new Date(list.createdAt).toLocaleDateString()}</i>
         <span> |</span>
       </div>
 

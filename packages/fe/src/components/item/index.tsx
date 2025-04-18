@@ -3,29 +3,36 @@ import { Input } from '../core/input';
 import { ItemType } from '../../types';
 
 type Props = ItemType & {
-  listId: string;
-  updateItem: (listId: string, itemId: string, item: ItemType) => void;
-  deleteItem: (listId: string, itemId: string) => void;
+  updateItem: (itemId: string, label?: string, checked?: boolean) => void;
+  deleteItem: (itemId: string) => void;
 };
 
-export const Item = ({ listId, updateItem, deleteItem, ...item }: Props) => {
+export const Item = ({ updateItem, deleteItem, ...item }: Props) => {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, max-content) 1fr max-content' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, max-content) 1fr repeat(2, max-content)' }}>
       <span>|</span>
-      <Button onClick={() => updateItem(listId, item.id, { ...item, checked: !item.checked })}>
-        {' '}
-        {item.checked ? 'X' : 'O'}{' '}
+      <Button onClick={() => updateItem(item.id, undefined, !item.checked)} style={{ width: 12 * 3 }}>
+        {item.checked ? '√' : 'O'}
       </Button>
-      <div style={{ overflow: 'hidden' }}>
+      <div style={{ overflow: 'hidden', position: 'relative' }}>
         <Input
           className='itemLabel'
           type='text'
           value={item.label}
-          onChange={({ target }) => updateItem(listId, item.id, { ...item, label: target.value })}
+          onChange={({ target }) => updateItem(item.id, target.value)}
           style={{ width: '100%' }}
         />
+        {item.checked && (
+          <b style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+            {item.label
+              .split('')
+              .map(() => '-')
+              .join('')}
+          </b>
+        )}
       </div>
-      <span> |</span>
+      <Button onClick={() => deleteItem(item.id)}> X </Button>
+      <span>|</span>
     </div>
   );
 };
