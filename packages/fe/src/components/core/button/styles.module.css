@@ -1,0 +1,13 @@
+.button {
+  appearance: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  background: transparent;
+  font-family: inherit;
+  padding: 0;
+}
+
+.bordered span {
+  display: block;
+}
