@@ -1,5 +1,5 @@
-import { Database } from 'bun:sqlite';
 import { randomUUID } from 'crypto';
+import { db } from '.';
 
 type User = {
   id: string;
@@ -10,8 +10,6 @@ type User = {
 type UserWithoutId = Omit<User, 'id' | 'password_hash'> & {
   password: string;
 };
-
-const db = new Database('db.sqlite');
 
 db.run(`
   CREATE TABLE IF NOT EXISTS users (
