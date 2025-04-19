@@ -1,0 +1,19 @@
+.wrapper {
+  display: grid;
+  grid-template-columns: repeat(2, max-content) 1fr repeat(2, max-content);
+}
+
+.inputWrapper {
+  overflow: hidden;
+  position: relative;
+
+  input {
+    width: 100%;
+  }
+}
+
+.strikethrough {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}

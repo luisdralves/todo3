@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
-import { ListType } from '../types';
+import { useCallback, useEffect, useState } from 'react';
+import { ListType } from '../../types';
+import { WsContext } from '.';
 
-export function useWs() {
+export const WsProvider = ({ children }: { children: React.ReactNode }) => {
   const [ws, setWs] = useState<WebSocket | null>(null);
   const [state, setState] = useState<ListType[]>([]);
 
@@ -128,5 +129,9 @@ export function useWs() {
     };
   }, []);
 
-  return { addList, deleteList, updateList, addItem, deleteItem, updateItem, state };
-}
+  return (
+    <WsContext.Provider value={{ addList, deleteList, updateList, addItem, deleteItem, updateItem, state }}>
+      {children}
+    </WsContext.Provider>
+  );
+};
