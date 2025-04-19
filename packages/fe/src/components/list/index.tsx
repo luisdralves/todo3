@@ -2,38 +2,30 @@ import { Button } from '../core/button';
 import { ListType } from '../../types';
 import { Item } from '../item';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
+import { bdcHorizontal, bdcVertical, getBdcHorizontalBorder } from '../../core/box-drawing-chars';
 
 type Props = ListType & {
   deleteList: (listId: string) => void;
   updateItem: (itemId: string, label?: string, checked?: boolean) => void;
   deleteItem: (itemId: string) => void;
   addItem: (listId: string) => void;
-  horizontalBorder: string;
   listWidthCh: number;
 };
 
-export const List = ({
-  deleteList,
-  updateItem,
-  deleteItem,
-  addItem,
-  horizontalBorder,
-  listWidthCh,
-  ...list
-}: Props) => {
+export const List = ({ deleteList, updateItem, deleteItem, addItem, listWidthCh, ...list }: Props) => {
   const [ref] = useAutoAnimate();
   return (
     <div key={list.id} style={{ width: listWidthCh + 'ch', overflow: 'hidden' }}>
-      <div>{horizontalBorder}</div>
+      <div>{getBdcHorizontalBorder(listWidthCh, 'top')}</div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'max-content 1fr repeat(2, max-content)' }}>
-        <span>| </span>
+        <span>{bdcVertical} </span>
         <h2>{list.title}</h2>
         <Button onClick={() => deleteList(list.id)}> X </Button>
-        <span>|</span>
+        <span>{bdcVertical}</span>
       </div>
 
-      <div>{horizontalBorder}</div>
+      <div>{getBdcHorizontalBorder(listWidthCh, 'middle')}</div>
 
       <div ref={ref}>
         {list.items.map(item => (
@@ -42,21 +34,23 @@ export const List = ({
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'max-content max-content 1fr max-content' }}>
-        <span>| - </span>
+        <span>
+          {bdcVertical} {bdcHorizontal}{' '}
+        </span>
         <Button onClick={() => addItem(list.id)} style={{ textDecoration: 'underline' }}>
           Add item
         </Button>
         <span />
-        <span> |</span>
+        <span> {bdcVertical}</span>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr max-content max-content' }}>
-        <span>| </span>
+        <span>{bdcVertical} </span>
         <i>{new Date(list.createdAt).toLocaleDateString()}</i>
-        <span> |</span>
+        <span> {bdcVertical}</span>
       </div>
 
-      <div>{horizontalBorder}</div>
+      <div>{getBdcHorizontalBorder(listWidthCh, 'bottom')}</div>
     </div>
   );
 };

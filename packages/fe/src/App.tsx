@@ -18,15 +18,6 @@ function App() {
   const widthCh = useMemo(() => Math.floor(widthPx / 12), [widthPx]);
   const columns = useMemo(() => Math.ceil(widthCh / (1280 / (12 * 3))), [widthCh]);
   const listWidthCh = useMemo(() => Math.ceil(widthCh / columns - 1 * (columns - 1)), [columns, widthCh]);
-  const horizontalBorder = useMemo(() => {
-    let string = '+';
-    for (let i = 0; i < widthCh / columns - 2 - 1 * (columns - 1); i++) {
-      string += '-';
-    }
-    string += '+';
-
-    return string;
-  }, [columns, widthCh]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -60,7 +51,6 @@ function App() {
             updateItem={updateItem}
             deleteItem={deleteItem}
             addItem={addItem}
-            horizontalBorder={horizontalBorder}
             listWidthCh={listWidthCh}
           />
         ))}
