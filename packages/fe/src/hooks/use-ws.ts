@@ -12,6 +12,7 @@ export function useWs() {
   const deleteList = useCallback(
     (listId: string) => {
       ws?.send(JSON.stringify({ action: 'delete-list', listId }));
+      setState(state => state.filter(list => list.id !== listId));
     },
     [ws],
   );
@@ -19,6 +20,7 @@ export function useWs() {
   const updateList = useCallback(
     (listId: string, title: string = '') => {
       ws?.send(JSON.stringify({ action: 'update-list', listId, list: { title } }));
+      setState(state => state.map(list => (list.id === listId ? { ...list, title } : list)));
     },
     [ws],
   );
@@ -33,6 +35,12 @@ export function useWs() {
   const deleteItem = useCallback(
     (itemId: string) => {
       ws?.send(JSON.stringify({ action: 'delete-item', itemId }));
+      setState(state =>
+        state.map(list => ({
+          ...list,
+          items: list.items.filter(item => item.id !== itemId),
+        })),
+      );
     },
     [ws],
   );
@@ -40,6 +48,20 @@ export function useWs() {
   const updateItem = useCallback(
     (itemId: string, label?: string, checked?: boolean) => {
       ws?.send(JSON.stringify({ action: 'update-item', item: { id: itemId, label, checked } }));
+      setState(state =>
+        state.map(list => ({
+          ...list,
+          items: list.items.map(item =>
+            item.id === itemId ?
+              {
+                ...item,
+                ...(label !== undefined && { label }),
+                ...(checked !== undefined && { checked }),
+              }
+            : item,
+          ),
+        })),
+      );
     },
     [ws],
   );

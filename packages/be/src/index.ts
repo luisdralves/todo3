@@ -158,7 +158,6 @@ const app = new Elysia()
         }
         case 'delete-list': {
           const changes = dataDTO.deleteList(message.listId);
-          ws.send(JSON.stringify(changes));
           ws.publish('todo-updates', JSON.stringify(changes));
           break;
         }
@@ -166,7 +165,6 @@ const app = new Elysia()
           const changes = dataDTO.updateList(message.list.id, {
             title: message.list.title,
           });
-          ws.send(JSON.stringify(changes));
           ws.publish('todo-updates', JSON.stringify(changes));
           break;
         }
@@ -182,7 +180,6 @@ const app = new Elysia()
         }
         case 'delete-item': {
           const changes = dataDTO.deleteItem(message.itemId);
-          ws.send(JSON.stringify(changes));
           ws.publish('todo-updates', JSON.stringify(changes));
           break;
         }
@@ -191,7 +188,6 @@ const app = new Elysia()
             label: message.item.label,
             checked: message.item.checked,
           });
-          ws.send(JSON.stringify(changes));
           ws.publish('todo-updates', JSON.stringify(changes));
           break;
         }
