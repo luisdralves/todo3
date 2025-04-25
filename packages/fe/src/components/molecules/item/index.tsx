@@ -5,7 +5,7 @@ import { useWs } from '../../../context/ws';
 import styles from './styles.module.css';
 import { useStableItem } from '../../../hooks/use-stable-item';
 
-export const Item = ({ id }: { id: string }) => {
+export const Item = ({ id, listWidthCh }: { id: string; listWidthCh: number }) => {
   const { updateItem, deleteItem } = useWs();
   const item = useStableItem(id);
 
@@ -17,19 +17,21 @@ export const Item = ({ id }: { id: string }) => {
     <div className={styles.wrapper}>
       <span>{bdcVertical}</span>
 
-      <Button onClick={() => updateItem(item.id, undefined, !item.checked)} style={{ width: 12 * 3 }}>
-        {item.checked ? '√' : 'O'}
+      <Button onClick={() => updateItem(item.id, undefined, !item.checked)} style={{ width: '3ch' }}>
+        {item.checked ? '✓' : 'O'}
       </Button>
 
       <div className={styles.inputWrapper}>
         <Input
-          className='itemLabel'
+          autoFocus={!item.label?.length}
+          autoCapitalize='sentences'
           type='text'
           value={item.label}
           onChange={({ target }) => updateItem(item.id, target.value)}
+          style={{ width: `${listWidthCh - 8}ch` }}
         />
 
-        {item.checked && (
+        {!!item.checked && (
           <b className={styles.strikethrough}>
             {item.label
               .split('')

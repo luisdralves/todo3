@@ -11,8 +11,8 @@ export function useStableItem(id: string) {
       id: item.id,
       label: item.label,
       checked: item.checked,
-      listId: item.listId
+      listId: item.listId,
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item?.id, item?.label, item?.checked, item?.listId]);
 }

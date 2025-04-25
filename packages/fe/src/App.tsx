@@ -5,16 +5,16 @@ import { useTitles } from './hooks/use-titles';
 import { useWidth } from './hooks/use-width';
 
 export const App = () => {
-  const { connectionStatus } = useWs();
+  const { state } = useWs();
   const { widthCh, columns } = useWidth();
   const title = useTitles(widthCh);
 
   return (
-    <>
+    <div style={{ width: `${widthCh}ch`, margin: '0 auto' }}>
       <h1 style={{ textAlign: 'center' }}>{title}</h1>
-      {connectionStatus === 'connected' && <HomePage columns={columns} widthCh={widthCh} />}
-      {connectionStatus === 'disconnected' && <LoginPage />}
-      {connectionStatus === 'connecting' && <div>Connecting...</div>}
-    </>
+      {state.connectionStatus === 'connected' && <HomePage columns={columns} widthCh={widthCh} />}
+      {state.connectionStatus === 'unauthorized' && <LoginPage widthCh={widthCh} />}
+      {state.connectionStatus === 'connecting' && <div>Connecting...</div>}
+    </div>
   );
 };

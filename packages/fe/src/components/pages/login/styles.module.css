@@ -1,0 +1,11 @@
+.title {
+  text-align: center;
+  padding: 2ch 0 1ch;
+}
+
+.form {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1ch;
+}

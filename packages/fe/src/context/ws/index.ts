@@ -1,9 +1,10 @@
 import { createContext, useContext } from 'react';
-import { ItemType, ListType } from '../../types';
+import type { ItemType, ListType } from '../../types';
 
 export type State = {
   lists: Map<string, Omit<ListType, 'items'> & { itemIds: string[] }>;
   items: Map<string, ItemType>;
+  connectionStatus: 'connected' | 'unauthorized' | 'connecting';
 };
 
 export type WsContextType = {
@@ -13,8 +14,9 @@ export type WsContextType = {
   addItem: (listId: string) => void;
   deleteItem: (itemId: string) => void;
   updateItem: (itemId: string, label?: string, checked?: boolean) => void;
+  login: (email: string, password: string) => void;
+  logout: () => void;
   state: State;
-  connectionStatus: 'connected' | 'disconnected' | 'connecting';
 };
 
 export const WsContext = createContext<WsContextType>(null!);

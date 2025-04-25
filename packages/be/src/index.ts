@@ -1,13 +1,8 @@
 import { Elysia, t } from 'elysia';
 import { userDTO } from './db/user-dto';
 import { jwtConfig } from './jwt.config';
-import { randomUUID } from 'crypto';
+import { randomUUID } from 'node:crypto';
 import { dataDTO } from './db/data-dto';
-
-const authBody = t.Object({
-  email: t.String(),
-  password: t.String(),
-});
 
 const validTokens = new Set<string>();
 
@@ -20,12 +15,12 @@ const app = new Elysia()
     const user = await jwt_auth.verify(token);
     return { user, token };
   })
-  .get('/ping', () => {
-    return { success: true };
-  })
   .post(
     '/signup',
-    async ({ body, error, jwt_auth, cookie }) => {
+    async ({ body, headers, error, jwt_auth, cookie }) => {
+      if (headers.authorization !== process.env.SIGNUP_SECRET)
+        return error(403, `Request an account at ${process.env.ADMIN_EMAIL}`);
+
       const foundUser = userDTO.findUserByEmail(body.email);
 
       if (foundUser) return error(400, 'User already exists');
@@ -53,53 +48,23 @@ const app = new Elysia()
 
       return { success: true };
     },
-    { body: authBody },
-  )
-  .post(
-    '/login',
-    async ({ body, error, jwt_auth, redirect, cookie }) => {
-      const foundUser = userDTO.findUserByEmail(body.email);
-
-      if (!foundUser) return error(400, 'User does not exist');
-
-      const isPasswordCorrect = await userDTO.verifyPassword(body.password, foundUser.password_hash);
-
-      if (!isPasswordCorrect) error(400, 'Password is incorrect');
-
-      const token = await jwt_auth.sign({
-        id: foundUser.id,
-        sessionId: randomUUID(),
-      });
-
-      validTokens.add(token);
-
-      cookie.auth_token.set({
-        value: token,
-        httpOnly: true,
-        secure: true,
-        path: '/',
-      });
-
-      return redirect('/');
+    {
+      body: t.Object({
+        email: t.String(),
+        password: t.String(),
+      }),
     },
-    { body: authBody },
   )
-  .get('/me', ({ user, error }) => {
-    if (!user) return error(401, 'Not Authorized');
-    return { user };
-  })
-  .post('/logout', ({ cookie, redirect }) => {
-    const token = cookie.auth_token.value;
-
-    if (token) {
-      validTokens.delete(token);
-    }
-
-    cookie.auth_token.remove();
-    return redirect('/');
-  })
   .ws('/ws', {
     body: t.Union([
+      t.Object({
+        action: t.Literal('login'),
+        email: t.String(),
+        password: t.String(),
+      }),
+      t.Object({
+        action: t.Literal('logout'),
+      }),
       t.Object({
         action: t.Literal('create-list'),
         list: t.Optional(
@@ -143,13 +108,58 @@ const app = new Elysia()
       }),
     ]),
     open(ws) {
-      if (!ws.data.user || !ws.data.token) return ws.close(4401, 'Not Authorized');
+      if (!ws.data.user || !ws.data.token) {
+        ws.send(JSON.stringify({ status: 'unauthorized' }));
+        return;
+      }
+
       ws.subscribe('todo-updates');
       ws.send(JSON.stringify(dataDTO.getState()));
     },
     message(ws, message) {
-      if (!ws.data.user || !ws.data.token) return ws.close(4401, 'Not Authorized');
+      if (!ws.data.user || !ws.data.token) {
+        ws.send(JSON.stringify({ status: 'unauthorized' }));
+
+        switch (message.action) {
+          case 'login': {
+            const foundUser = userDTO.findUserByEmail(message.email);
+
+            if (!foundUser) {
+              ws.send('user not found');
+
+              return;
+            }
+
+            userDTO.verifyPassword(message.password, foundUser.password_hash).then(isPasswordCorrect => {
+              if (!isPasswordCorrect) {
+                ws.send('password is incorrect');
+                return;
+              }
+
+              ws.data.jwt_auth
+                .sign({
+                  id: foundUser.id,
+                  sessionId: randomUUID(),
+                })
+                .then(token => {
+                  validTokens.add(token);
+
+                  ws.send(JSON.stringify({ status: 'connected', token }));
+                });
+            });
+            break;
+          }
+        }
+
+        return;
+      }
+
       switch (message.action) {
+        case 'logout': {
+          validTokens.delete(ws.data.token);
+          ws.send(JSON.stringify({ status: 'unauthorized' }));
+          break;
+        }
         case 'create-list': {
           const changes = dataDTO.createList({
             title: message.list?.title,

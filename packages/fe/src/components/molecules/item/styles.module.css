@@ -1,15 +1,9 @@
 .wrapper {
-  display: grid;
-  grid-template-columns: repeat(2, max-content) 1fr repeat(2, max-content);
+  display: flex;
 }
 
 .inputWrapper {
-  overflow: hidden;
   position: relative;
-
-  input {
-    width: 100%;
-  }
 }
 
 .strikethrough {
