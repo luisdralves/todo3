@@ -1,17 +1,20 @@
 import { HomePage } from './components/pages/home';
 import { LoginPage } from './components/pages/login';
-import { WsProvider } from './context/ws/provider';
+import { useWs } from './context/ws';
+import { useTitles } from './hooks/use-titles';
+import { useWidth } from './hooks/use-width';
 
 export const App = () => {
-  const isLoggedIn = true;
+  const { connectionStatus } = useWs();
+  const { widthCh, columns } = useWidth();
+  const title = useTitles(widthCh);
 
   return (
     <>
-      {isLoggedIn ?
-        <WsProvider>
-          <HomePage />
-        </WsProvider>
-      : <LoginPage />}
+      <h1 style={{ textAlign: 'center' }}>{title}</h1>
+      {connectionStatus === 'connected' && <HomePage columns={columns} widthCh={widthCh} />}
+      {connectionStatus === 'disconnected' && <LoginPage />}
+      {connectionStatus === 'connecting' && <div>Connecting...</div>}
     </>
   );
 };

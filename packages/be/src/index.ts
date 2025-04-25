@@ -18,7 +18,7 @@ const app = new Elysia()
     if (!token || !validTokens.has(token)) return { user: null };
 
     const user = await jwt_auth.verify(token);
-    return { user };
+    return { user, token };
   })
   .get('/ping', () => {
     return { success: true };
@@ -57,7 +57,7 @@ const app = new Elysia()
   )
   .post(
     '/login',
-    async ({ body, error, jwt_auth, cookie }) => {
+    async ({ body, error, jwt_auth, redirect, cookie }) => {
       const foundUser = userDTO.findUserByEmail(body.email);
 
       if (!foundUser) return error(400, 'User does not exist');
@@ -80,7 +80,7 @@ const app = new Elysia()
         path: '/',
       });
 
-      return { success: true };
+      return redirect('/');
     },
     { body: authBody },
   )
@@ -88,7 +88,7 @@ const app = new Elysia()
     if (!user) return error(401, 'Not Authorized');
     return { user };
   })
-  .post('/logout', ({ cookie }) => {
+  .post('/logout', ({ cookie, redirect }) => {
     const token = cookie.auth_token.value;
 
     if (token) {
@@ -96,7 +96,7 @@ const app = new Elysia()
     }
 
     cookie.auth_token.remove();
-    return { success: true };
+    return redirect('/');
   })
   .ws('/ws', {
     body: t.Union([
@@ -143,10 +143,12 @@ const app = new Elysia()
       }),
     ]),
     open(ws) {
+      if (!ws.data.user || !ws.data.token) return ws.close(4401, 'Not Authorized');
       ws.subscribe('todo-updates');
       ws.send(JSON.stringify(dataDTO.getState()));
     },
     message(ws, message) {
+      if (!ws.data.user || !ws.data.token) return ws.close(4401, 'Not Authorized');
       switch (message.action) {
         case 'create-list': {
           const changes = dataDTO.createList({

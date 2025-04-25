@@ -1,12 +1,17 @@
 import { Button } from '../../atoms/button';
 import { Input } from '../../atoms/input';
-import { ItemType } from '../../../types';
 import { bdcHorizontal, bdcVertical } from '../../../core/box-drawing-chars';
 import { useWs } from '../../../context/ws';
 import styles from './styles.module.css';
+import { useMemo } from 'react';
 
-export const Item = (item: ItemType) => {
-  const { updateItem, deleteItem } = useWs();
+export const Item = ({ id }: { id: string }) => {
+  const { state, updateItem, deleteItem } = useWs();
+  const item = useMemo(() => state.items.get(id), [state.items, id]);
+
+  if (!item) {
+    return null;
+  }
 
   return (
     <div className={styles.wrapper}>

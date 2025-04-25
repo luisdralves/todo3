@@ -1,15 +1,25 @@
-import { useTitles } from '../../../hooks/use-titles';
-import { useWidth } from '../../../hooks/use-width';
-import styles from './styles.module.css';
+import { Button } from '../../atoms/button';
+import { Input } from '../../atoms/input';
 
 export const LoginPage = () => {
-  const { widthCh } = useWidth();
-  const title = useTitles(widthCh);
   return (
     <>
-      <h1 className={styles.title}>{title}</h1>
+      <br />
+      <br />
+      <h2 style={{ textAlign: 'center' }}>Login</h2>
+      <br />
 
-      <h2>Login</h2>
+      <form
+        action='/api/login'
+        method='POST'
+        style={{ display: 'flex', alignItems: 'center', flexDirection: 'column', gap: '1rem' }}
+      >
+        <Input type='text' name='email' hasBorder label='Email' widthCh={32} />
+        <Input type='password' name='password' hasBorder label='Password' widthCh={32} />
+        <Button hasBorder type='submit'>
+          Login
+        </Button>
+      </form>
     </>
   );
 };
