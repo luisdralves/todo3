@@ -1,10 +1,5 @@
 .wrapper {
   display: flex;
-  gap: 1ch;
   flex-wrap: wrap;
-  justify-content: space-between;
-}
-
-.wrapper.center {
-  justify-content: center;
+  row-gap: 1rem;
 }
