@@ -68,7 +68,7 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
 
   const connectWebSocket = useCallback(() => {
     dispatch({ status: 'connecting' });
-    const ws = new WebSocket(import.meta.env.PUBLIC_WS_URL);
+    const ws = new WebSocket(import.meta.env.PUBLIC_WS_URL!);
 
     if (wsRef.current) {
       wsRef.current.close();

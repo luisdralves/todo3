@@ -1,4 +1,4 @@
-const boxDrawingChars = import.meta.env.PUBLIC_BOX_DRAWING_CHARS;
+const boxDrawingChars = import.meta.env.PUBLIC_BOX_DRAWING_CHARS!;
 
 export const bdcHorizontal = boxDrawingChars[0];
 export const bdcVertical = boxDrawingChars[1];

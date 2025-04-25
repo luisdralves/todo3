@@ -1,24 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { db } from '.';
 
-type Item = {
-  id: string;
-  listId: string;
-  label: string;
-  checked: boolean;
-};
-
 type ItemWithoutId = {
   listId: string;
   label?: string;
   checked?: boolean;
-};
-
-type List = {
-  id: string;
-  title: string;
-  items: Item[];
-  createdAt: Date;
 };
 
 type ListWithoutId = {

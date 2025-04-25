@@ -2,7 +2,8 @@
   "name": "be",
   "version": "0.0.0",
   "scripts": {
-    "dev": "bun run --watch src/index.ts"
+    "dev": "bun run --watch src/index.ts",
+    "start": "bun run src/index.ts"
   },
   "exports": {
     "./websocket/types": "./src/websocket/types.ts"
@@ -10,5 +11,8 @@
   "dependencies": {
     "@elysiajs/jwt": "^1.2.0",
     "elysia": "^1.2.25"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.10"
   }
 }

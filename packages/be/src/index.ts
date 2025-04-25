@@ -76,7 +76,7 @@ const app = new Elysia()
       deleteItemBody,
     ]),
     open(ws) {
-      const result = open({ ws });
+      const result = open({ data: ws.data });
 
       if ('action' in result) {
         ws.subscribe('todo-updates');
@@ -90,7 +90,7 @@ const app = new Elysia()
 
         switch (message.action) {
           case 'login': {
-            login({ ws, message, validTokens }).then(result => ws.send(JSON.stringify(result)));
+            login({ data: ws.data, message, validTokens }).then(result => ws.send(JSON.stringify(result)));
             break;
           }
         }
@@ -100,7 +100,7 @@ const app = new Elysia()
 
       switch (message.action) {
         case 'logout': {
-          ws.send(JSON.stringify(logout({ ws, message, validTokens })));
+          ws.send(JSON.stringify(logout({ data: ws.data, message, validTokens })));
           break;
         }
         case 'create-list': {
@@ -143,3 +143,5 @@ const app = new Elysia()
   });
 
 app.listen(process.env.PORT ?? 3000);
+
+console.log(`BE running on port ${process.env.PORT}`);
