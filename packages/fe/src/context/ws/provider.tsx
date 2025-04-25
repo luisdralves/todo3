@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { ListType, ItemType } from '../../types';
-import { State, WsContext, WsContextType } from '.';
+import { useCallback, useEffect, useReducer, useRef } from 'react';
+import type { ListType, ItemType } from '../../types';
+import { type State, WsContext } from '.';
 
 type Action =
   | { type: 'SET_INITIAL_STATE'; payload: ListType[] }
@@ -9,32 +9,38 @@ type Action =
   | { type: 'UPDATE_LIST'; payload: { id: string; title: string } }
   | { type: 'CREATE_ITEM'; payload: ItemType }
   | { type: 'DELETE_ITEM'; payload: { itemId: string } }
-  | { type: 'UPDATE_ITEM'; payload: Partial<ItemType> & { id: string } };
+  | { type: 'UPDATE_ITEM'; payload: Partial<ItemType> & { id: string } }
+  | { type: 'SET_CONNECTION_STATUS'; payload: State['connectionStatus'] };
 
 const initialState: State = {
   lists: new Map(),
   items: new Map(),
+  connectionStatus: 'connecting',
 };
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
+    case 'SET_CONNECTION_STATUS': {
+      return { ...state, connectionStatus: action.payload };
+    }
+
     case 'SET_INITIAL_STATE': {
       const lists: State['lists'] = new Map();
       const items: State['items'] = new Map();
 
-      action.payload.forEach(list => {
+      for (const list of action.payload) {
         lists.set(list.id, {
           id: list.id,
           itemIds: list.items.map(item => item.id),
           title: list.title,
           createdAt: new Date(list.createdAt),
         });
-        list.items.forEach(item => {
+        for (const item of list.items) {
           items.set(item.id, item);
-        });
-      });
+        }
+      }
 
-      return { lists, items };
+      return { lists, items, connectionStatus: 'connected' };
     }
 
     case 'CREATE_LIST': {
@@ -57,7 +63,7 @@ function reducer(state: State, action: Action): State {
       }
 
       lists.delete(listId);
-      return { lists, items };
+      return { ...state, lists, items };
     }
 
     case 'UPDATE_LIST': {
@@ -105,7 +111,15 @@ function reducer(state: State, action: Action): State {
 export const WsProvider = ({ children }: { children: React.ReactNode }) => {
   const wsRef = useRef<WebSocket | null>(null);
   const [state, dispatch] = useReducer(reducer, initialState);
-  const [connectionStatus, setConnectionStatus] = useState<WsContextType['connectionStatus']>('connecting');
+  const connectionStatusRef = useRef(state.connectionStatus);
+
+  const login = useCallback((email: string, password: string) => {
+    wsRef.current?.send(JSON.stringify({ action: 'login', email, password }));
+  }, []);
+
+  const logout = useCallback(() => {
+    wsRef.current?.send(JSON.stringify({ action: 'logout' }));
+  }, []);
 
   const addList = useCallback(() => {
     wsRef.current?.send(JSON.stringify({ action: 'create-list' }));
@@ -116,8 +130,8 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
     dispatch({ type: 'DELETE_LIST', payload: { listId } });
   }, []);
 
-  const updateList = useCallback((listId: string, title: string = '') => {
-    wsRef.current?.send(JSON.stringify({ action: 'update-list', listId, list: { title } }));
+  const updateList = useCallback((listId: string, title = '') => {
+    wsRef.current?.send(JSON.stringify({ action: 'update-list', list: { id: listId, title } }));
     dispatch({ type: 'UPDATE_LIST', payload: { id: listId, title } });
   }, []);
 
@@ -136,11 +150,15 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const connectWebSocket = useCallback(() => {
-    const ws = new WebSocket('wss://todo-test.bate-estacas.xyz/api/ws');
+    const ws = new WebSocket(import.meta.env.PUBLIC_WS_URL);
+
+    if (wsRef.current) {
+      wsRef.current.close();
+    }
+
     wsRef.current = ws;
 
     ws.onopen = () => {
-      setConnectionStatus('connected');
       console.log('ws opened');
     };
 
@@ -148,6 +166,22 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
       try {
         const data = JSON.parse(event.data);
         console.log('ws message', data);
+
+        if ('status' in data) {
+          dispatch({ type: 'SET_CONNECTION_STATUS', payload: data.status });
+
+          if (data.status === 'connected' && 'token' in data) {
+            document.cookie = `auth_token=${data.token}; path=/; secure;`;
+          }
+
+          if (data.status !== connectionStatusRef.current) {
+            connectionStatusRef.current = data.status;
+            connectWebSocket();
+          }
+
+          return;
+        }
+
         switch (data.action) {
           case 'initial-state':
             dispatch({ type: 'SET_INITIAL_STATE', payload: data.initialState });
@@ -180,9 +214,6 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
 
     ws.onclose = event => {
       console.log('ws closed', event);
-      if (event.code === 4401 || event.code === 1006) {
-        setConnectionStatus('disconnected');
-      }
     };
   }, []);
 
@@ -196,7 +227,7 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <WsContext.Provider
-      value={{ addList, deleteList, updateList, addItem, deleteItem, updateItem, state, connectionStatus }}
+      value={{ addList, deleteList, updateList, addItem, deleteItem, updateItem, state, login, logout }}
     >
       {children}
     </WsContext.Provider>

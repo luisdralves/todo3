@@ -1,6 +1,7 @@
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { List } from '../../molecules/list';
 import { useStableListIds } from '../../../hooks/use-stable-list-ids';
+import styles from './styles.module.css';
 
 type Props = {
   columns: number;
@@ -12,10 +13,7 @@ export const ListGrid = ({ columns, listWidthCh }: Props) => {
   const listIds = useStableListIds();
 
   return (
-    <div
-      ref={ref}
-      style={{ display: 'grid', gap: 12, gridTemplateColumns: `repeat(${columns}, minmax(${listWidthCh}ch, 1fr))` }}
-    >
+    <div ref={ref} className={[styles.wrapper, columns === 1 ? styles.center : ''].join(' ')}>
       {listIds.map(id => (
         <List key={id} id={id} listWidthCh={listWidthCh} />
       ))}

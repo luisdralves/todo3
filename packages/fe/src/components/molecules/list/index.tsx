@@ -1,10 +1,11 @@
 import { Button } from '../../atoms/button';
 import { Item } from '../item';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
-import { bdcHorizontal, bdcVertical, getBdcHorizontalBorder } from '../../../core/box-drawing-chars';
+import { bdcVertical, getBdcHorizontalBorder } from '../../../core/box-drawing-chars';
 import { useWs } from '../../../context/ws';
 import styles from './styles.module.css';
 import { useStableList } from '../../../hooks/use-stable-list';
+import { Input } from '../../atoms/input';
 
 type Props = {
   id: string;
@@ -13,7 +14,7 @@ type Props = {
 
 export const List = ({ listWidthCh, id }: Props) => {
   const [ref] = useAutoAnimate();
-  const { deleteList, addItem } = useWs();
+  const { deleteList, addItem, updateList } = useWs();
   const list = useStableList(id);
 
   if (!list) {
@@ -21,12 +22,19 @@ export const List = ({ listWidthCh, id }: Props) => {
   }
 
   return (
-    <div key={list.id} style={{ width: listWidthCh + 'ch', overflow: 'hidden' }}>
+    <div key={list.id} style={{ width: `${listWidthCh}ch`, overflow: 'hidden' }}>
       <div>{getBdcHorizontalBorder(listWidthCh, 'top')}</div>
 
       <div className={styles.header}>
         <span>{bdcVertical} </span>
-        <h2>{list.title}</h2>
+        <Input
+          autoFocus={!list.title?.length}
+          autoCapitalize='words'
+          type='text'
+          value={list.title}
+          onChange={({ target }) => updateList(list.id, target.value)}
+          style={{ width: `${listWidthCh - 6}ch` }}
+        />
         <Button onClick={() => deleteList(list.id)}> X </Button>
         <span>{bdcVertical}</span>
       </div>
@@ -35,15 +43,16 @@ export const List = ({ listWidthCh, id }: Props) => {
 
       <div ref={ref}>
         {list.itemIds.map(itemId => (
-          <Item key={itemId} id={itemId} />
+          <Item key={itemId} id={itemId} listWidthCh={listWidthCh} />
         ))}
       </div>
 
       <div className={styles.addItemRow}>
         <span>
-          {bdcVertical} {bdcHorizontal}{' '}
+          {bdcVertical}
+          {'  '}
         </span>
-        <Button onClick={() => addItem(list.id)}>Add item</Button>
+        <Button onClick={() => addItem(list.id)}> + </Button>
         <span />
         <span> {bdcVertical}</span>
       </div>

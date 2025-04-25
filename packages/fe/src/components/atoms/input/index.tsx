@@ -1,4 +1,4 @@
-import { ComponentPropsWithRef } from 'react';
+import type { ComponentPropsWithRef } from 'react';
 import styles from './styles.module.css';
 import {
   bdcBottomLeft,
@@ -9,17 +9,20 @@ import {
   bdcVertical,
 } from '../../../core/box-drawing-chars';
 
+type BorderedInputProps = ComponentPropsWithRef<'input'> & {
+  label: string;
+  widthCh: number;
+};
+
 type Props = ComponentPropsWithRef<'input'>
   & (
-    | {
+    | (BorderedInputProps & {
         hasBorder: true;
-        label: string;
-        widthCh: number;
-      }
+      })
     | { hasBorder?: false }
   );
 
-const BorderedInput = ({ label, widthCh, ...props }: Extract<Props, { hasBorder: true }>) => {
+const BorderedInput = ({ label, widthCh, ...props }: BorderedInputProps) => {
   return (
     <div className={styles.inputContainer}>
       <div>
@@ -42,7 +45,7 @@ const BorderedInput = ({ label, widthCh, ...props }: Extract<Props, { hasBorder:
         <input
           {...props}
           className={`${styles.input} ${props.className ?? ''}`}
-          style={{ ...props.style, width: widthCh - 4 + 'ch' }}
+          style={{ ...props.style, width: `${widthCh - 4}ch` }}
         />
         <span> {bdcVertical}</span>
       </div>
@@ -57,9 +60,9 @@ const BorderedInput = ({ label, widthCh, ...props }: Extract<Props, { hasBorder:
   );
 };
 
-export const Input = (props: Props) => {
-  if (props.hasBorder) {
-    return <BorderedInput {...props} />;
+export const Input = ({ hasBorder, ...props }: Props) => {
+  if (hasBorder) {
+    return <BorderedInput {...(props as BorderedInputProps)} />;
   }
 
   return <input {...props} className={`${styles.input} ${props.className ?? ''}`} />;

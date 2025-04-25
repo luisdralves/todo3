@@ -11,8 +11,8 @@ export function useStableList(id: string) {
       id: list.id,
       title: list.title,
       createdAt: list.createdAt,
-      itemIds: list.itemIds
+      itemIds: list.itemIds,
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [list?.id, list?.title, list?.createdAt, list?.itemIds.join(',')]);
 }
