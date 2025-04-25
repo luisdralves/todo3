@@ -71,7 +71,7 @@ export const dataDTO = {
     const items = itemsQuery.all() as { id: string; listId: string; label: string; checked: boolean }[];
 
     return {
-      action: 'initial-state',
+      action: 'initial-state' as const,
       initialState: {
         lists: lists.map(list => ({
           ...list,
@@ -91,7 +91,7 @@ export const dataDTO = {
     };
     query.run(data);
     return {
-      action: 'create-list',
+      action: 'create-list' as const,
       list: {
         id: data.$id,
         title: data.$title,
@@ -109,7 +109,7 @@ export const dataDTO = {
     };
     query.run(data);
     return {
-      action: 'create-item',
+      action: 'create-item' as const,
       item: {
         id: data.$id,
         listId: data.$listId,
@@ -121,18 +121,18 @@ export const dataDTO = {
   deleteList: (id: string) => {
     const query = db.query('DELETE FROM lists WHERE id = $id');
     query.run({ $id: id });
-    return { action: 'delete-list', listId: id };
+    return { action: 'delete-list' as const, listId: id };
   },
   deleteItem: (id: string) => {
     const query = db.query('DELETE FROM items WHERE id = $id');
     query.run({ $id: id });
-    return { action: 'delete-item', itemId: id };
+    return { action: 'delete-item' as const, itemId: id };
   },
   updateList: (id: string, list: Omit<ListWithoutId, 'createdAt'>) => {
     const query = db.query('UPDATE lists SET title = $title WHERE id = $id');
     query.run({ $id: id, $title: list.title ?? '' });
     return {
-      action: 'update-list',
+      action: 'update-list' as const,
       list: {
         id: id,
         title: list.title ?? '',
@@ -159,7 +159,7 @@ export const dataDTO = {
       ...(item.checked !== undefined && { $checked: !!item.checked }),
     });
     return {
-      action: 'update-item',
+      action: 'update-item' as const,
       item: {
         id: id,
         ...(item.label !== undefined && { label: item.label }),
