@@ -1,3 +1,5 @@
+import { ConnectingPage } from './components/pages/connecting';
+import { DisconnectedPage } from './components/pages/disconnected';
 import { HomePage } from './components/pages/home';
 import { LoginPage } from './components/pages/login';
 import { useWs } from './context/ws';
@@ -14,7 +16,8 @@ export const App = () => {
       <h1 style={{ textAlign: 'center' }}>{title}</h1>
       {state.connectionStatus === 'connected' && <HomePage columns={columns} widthCh={widthCh} />}
       {state.connectionStatus === 'unauthorized' && <LoginPage widthCh={widthCh} />}
-      {state.connectionStatus === 'connecting' && <div>Connecting...</div>}
+      {state.connectionStatus === 'connecting' && <ConnectingPage />}
+      {state.connectionStatus === 'disconnected' && <DisconnectedPage />}
     </div>
   );
 };

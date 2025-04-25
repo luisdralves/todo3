@@ -150,6 +150,7 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const connectWebSocket = useCallback(() => {
+    dispatch({ type: 'SET_CONNECTION_STATUS', payload: 'connecting' });
     const ws = new WebSocket(import.meta.env.PUBLIC_WS_URL);
 
     if (wsRef.current) {
@@ -214,6 +215,7 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
 
     ws.onclose = event => {
       console.log('ws closed', event);
+      dispatch({ type: 'SET_CONNECTION_STATUS', payload: 'disconnected' });
     };
   }, []);
 
@@ -227,7 +229,18 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <WsContext.Provider
-      value={{ addList, deleteList, updateList, addItem, deleteItem, updateItem, state, login, logout }}
+      value={{
+        addList,
+        deleteList,
+        updateList,
+        addItem,
+        deleteItem,
+        updateItem,
+        state,
+        login,
+        logout,
+        connectWebSocket,
+      }}
     >
       {children}
     </WsContext.Provider>

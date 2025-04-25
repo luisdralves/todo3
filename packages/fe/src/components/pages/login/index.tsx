@@ -11,10 +11,7 @@ export const LoginPage = ({ widthCh }: { widthCh: number }) => {
 
   return (
     <>
-      <br />
-      <br />
       <h2 className={styles.title}>Login</h2>
-      <br />
 
       <div className={styles.form}>
         <Input
