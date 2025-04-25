@@ -92,10 +92,8 @@ function reducer(state: State, action: Action): State {
       const items = new Map(state.items);
       const item = items.get(id);
       if (item) {
-        console.log('before', item, updates);
         items.set(id, { ...item, ...updates, label: updates.label ?? item.label });
       }
-      console.log('after', items.get(id));
       return { ...state, items };
     }
 
@@ -107,7 +105,6 @@ function reducer(state: State, action: Action): State {
 export const WsProvider = ({ children }: { children: React.ReactNode }) => {
   const wsRef = useRef<WebSocket | null>(null);
   const [state, dispatch] = useReducer(reducer, initialState);
-  console.log(state);
   const [connectionStatus, setConnectionStatus] = useState<WsContextType['connectionStatus']>('connecting');
 
   const addList = useCallback(() => {
