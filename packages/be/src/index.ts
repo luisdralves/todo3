@@ -3,6 +3,15 @@ import { userDTO } from './db/user-dto';
 import { jwtConfig } from './jwt.config';
 import { randomUUID } from 'node:crypto';
 import { dataDTO } from './db/data-dto';
+import { open } from './websocket/open';
+import { login, loginBody } from './websocket/login';
+import { logout, logoutBody } from './websocket/logout';
+import { createList, createListBody } from './websocket/create-list';
+import { updateList, updateListBody } from './websocket/update-list';
+import { deleteList, deleteListBody } from './websocket/delete-list';
+import { createItem, createItemBody } from './websocket/create-item';
+import { updateItem, updateItemBody } from './websocket/update-item';
+import { deleteItem, deleteItemBody } from './websocket/delete-item';
 
 const validTokens = new Set<string>();
 
@@ -57,64 +66,23 @@ const app = new Elysia()
   )
   .ws('/ws', {
     body: t.Union([
-      t.Object({
-        action: t.Literal('login'),
-        email: t.String(),
-        password: t.String(),
-      }),
-      t.Object({
-        action: t.Literal('logout'),
-      }),
-      t.Object({
-        action: t.Literal('create-list'),
-        list: t.Optional(
-          t.Object({
-            title: t.String(),
-          }),
-        ),
-      }),
-      t.Object({
-        action: t.Literal('delete-list'),
-        listId: t.String(),
-      }),
-      t.Object({
-        action: t.Literal('update-list'),
-        list: t.Object({
-          id: t.String(),
-          title: t.Optional(t.String()),
-        }),
-      }),
-      t.Object({
-        action: t.Literal('create-item'),
-        listId: t.String(),
-        item: t.Optional(
-          t.Object({
-            label: t.String(),
-            checked: t.Boolean(),
-          }),
-        ),
-      }),
-      t.Object({
-        action: t.Literal('delete-item'),
-        itemId: t.String(),
-      }),
-      t.Object({
-        action: t.Literal('update-item'),
-        item: t.Object({
-          id: t.String(),
-          label: t.Optional(t.String()),
-          checked: t.Optional(t.Boolean()),
-        }),
-      }),
+      loginBody,
+      logoutBody,
+      createListBody,
+      deleteListBody,
+      updateListBody,
+      createItemBody,
+      updateItemBody,
+      deleteItemBody,
     ]),
     open(ws) {
-      if (!ws.data.user || !ws.data.token) {
-        ws.send(JSON.stringify({ status: 'unauthorized' }));
-        return;
+      const result = open({ ws });
+
+      if ('action' in result) {
+        ws.subscribe('todo-updates');
       }
 
-      ws.subscribe('todo-updates');
-      ws.send(JSON.stringify(dataDTO.getState()));
+      ws.send(JSON.stringify(result));
     },
     message(ws, message) {
       if (!ws.data.user || !ws.data.token) {
@@ -122,31 +90,7 @@ const app = new Elysia()
 
         switch (message.action) {
           case 'login': {
-            const foundUser = userDTO.findUserByEmail(message.email);
-
-            if (!foundUser) {
-              ws.send('user not found');
-
-              return;
-            }
-
-            userDTO.verifyPassword(message.password, foundUser.password_hash).then(isPasswordCorrect => {
-              if (!isPasswordCorrect) {
-                ws.send('password is incorrect');
-                return;
-              }
-
-              ws.data.jwt_auth
-                .sign({
-                  id: foundUser.id,
-                  sessionId: randomUUID(),
-                })
-                .then(token => {
-                  validTokens.add(token);
-
-                  ws.send(JSON.stringify({ status: 'connected', token }));
-                });
-            });
+            login({ ws, message, validTokens }).then(result => ws.send(JSON.stringify(result)));
             break;
           }
         }
@@ -156,50 +100,38 @@ const app = new Elysia()
 
       switch (message.action) {
         case 'logout': {
-          validTokens.delete(ws.data.token);
-          ws.send(JSON.stringify({ status: 'unauthorized' }));
+          ws.send(JSON.stringify(logout({ ws, message, validTokens })));
           break;
         }
         case 'create-list': {
-          const changes = dataDTO.createList({
-            title: message.list?.title,
-          });
+          const changes = createList({ message });
           ws.send(JSON.stringify(changes));
-          ws.publish('todo-updates', JSON.stringify(changes));
-          break;
-        }
-        case 'delete-list': {
-          const changes = dataDTO.deleteList(message.listId);
           ws.publish('todo-updates', JSON.stringify(changes));
           break;
         }
         case 'update-list': {
-          const changes = dataDTO.updateList(message.list.id, {
-            title: message.list.title,
-          });
+          const changes = updateList({ message });
+          ws.publish('todo-updates', JSON.stringify(changes));
+          break;
+        }
+        case 'delete-list': {
+          const changes = deleteList({ message });
           ws.publish('todo-updates', JSON.stringify(changes));
           break;
         }
         case 'create-item': {
-          const changes = dataDTO.createItem({
-            listId: message.listId,
-            label: message.item?.label,
-            checked: message.item?.checked,
-          });
+          const changes = createItem({ message });
           ws.send(JSON.stringify(changes));
           ws.publish('todo-updates', JSON.stringify(changes));
           break;
         }
-        case 'delete-item': {
-          const changes = dataDTO.deleteItem(message.itemId);
+        case 'update-item': {
+          const changes = updateItem({ message });
           ws.publish('todo-updates', JSON.stringify(changes));
           break;
         }
-        case 'update-item': {
-          const changes = dataDTO.updateItem(message.item.id, {
-            label: message.item.label,
-            checked: message.item.checked,
-          });
+        case 'delete-item': {
+          const changes = deleteItem({ message });
           ws.publish('todo-updates', JSON.stringify(changes));
           break;
         }
@@ -210,4 +142,4 @@ const app = new Elysia()
     },
   });
 
-app.listen(process.env.PORT!);
+app.listen(process.env.PORT ?? 3000);
