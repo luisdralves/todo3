@@ -1,18 +1,25 @@
 import { Button } from '../../atoms/button';
-import { ListType } from '../../../types';
 import { Item } from '../item';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { bdcHorizontal, bdcVertical, getBdcHorizontalBorder } from '../../../core/box-drawing-chars';
 import { useWs } from '../../../context/ws';
 import styles from './styles.module.css';
+import { useMemo } from 'react';
 
-type Props = ListType & {
+type Props = {
+  id: string;
   listWidthCh: number;
 };
 
-export const List = ({ listWidthCh, ...list }: Props) => {
-  const { deleteList, addItem } = useWs();
+export const List = ({ listWidthCh, id }: Props) => {
   const [ref] = useAutoAnimate();
+  const { state, deleteList, addItem } = useWs();
+  const list = useMemo(() => state.lists.get(id), [state.lists, id]);
+
+  if (!list) {
+    return null;
+  }
+
   return (
     <div key={list.id} style={{ width: listWidthCh + 'ch', overflow: 'hidden' }}>
       <div>{getBdcHorizontalBorder(listWidthCh, 'top')}</div>
@@ -27,8 +34,8 @@ export const List = ({ listWidthCh, ...list }: Props) => {
       <div>{getBdcHorizontalBorder(listWidthCh, 'middle')}</div>
 
       <div ref={ref}>
-        {list.items.map(item => (
-          <Item key={item.id} {...item} />
+        {list.itemIds.map(itemId => (
+          <Item key={itemId} id={itemId} />
         ))}
       </div>
 
@@ -43,7 +50,7 @@ export const List = ({ listWidthCh, ...list }: Props) => {
 
       <div className={styles.dateRow}>
         <span>{bdcVertical} </span>
-        <i>{new Date(list.createdAt).toLocaleDateString()}</i>
+        <i>{list.createdAt.toLocaleDateString()}</i>
         <span> {bdcVertical}</span>
       </div>
 

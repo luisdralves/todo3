@@ -1,5 +1,6 @@
 export type ItemType = {
   id: string;
+  listId: string;
   label: string;
   checked: boolean;
 };
