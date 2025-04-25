@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { Button } from '../../atoms/button';
 import { useWs } from '../../../context/ws';
 import { ListGrid } from '../../organisms/list-grid';
@@ -6,7 +5,6 @@ import styles from './styles.module.css';
 
 export const HomePage = ({ columns, widthCh }: { columns: number; widthCh: number }) => {
   const { addList, logout } = useWs();
-  const listWidthCh = useMemo(() => Math.ceil(widthCh / columns - 1 * (columns - 1)), [columns, widthCh]);
 
   return (
     <>
@@ -20,7 +18,7 @@ export const HomePage = ({ columns, widthCh }: { columns: number; widthCh: numbe
         </Button>
       </div>
 
-      <ListGrid columns={columns} listWidthCh={listWidthCh} />
+      <ListGrid columns={columns} widthCh={widthCh} />
     </>
   );
 };

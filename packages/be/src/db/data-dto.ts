@@ -50,35 +50,36 @@ db.run(`
 
 export const dataDTO = {
   getState: () => {
-    const query = db.query(`
+    const listsQuery = db.query(`
       SELECT 
         l.id,
         l.title,
         l.createdAt,
-        json_group_array(
-          CASE 
-            WHEN i.id IS NOT NULL THEN json_object(
-              'id', i.id,
-              'listId', i.listId,
-              'label', i.label,
-              'checked', i.checked
-            )
-          END
-        ) as items
+        GROUP_CONCAT(i.id) as itemIds
       FROM lists l
-      LEFT JOIN items i ON l.id = i.listId
-      GROUP BY l.id
+      LEFT JOIN items i ON i.listId = l.id
+      GROUP BY l.id, l.title, l.createdAt
       ORDER BY l.createdAt DESC
     `);
 
-    const rows = query.all() as any[];
+    const itemsQuery = db.query(`
+      SELECT id, listId, label, checked
+      FROM items
+    `);
+
+    const lists = listsQuery.all() as { id: string; title: string; createdAt: string; itemIds: string | null }[];
+    const items = itemsQuery.all() as { id: string; listId: string; label: string; checked: boolean }[];
+
     return {
       action: 'initial-state',
-      initialState: rows.map(row => ({
-        ...row,
-        items: JSON.parse(row.items).filter(Boolean),
-        createdAt: new Date(row.createdAt),
-      })) as List[],
+      initialState: {
+        lists: lists.map(list => ({
+          ...list,
+          createdAt: new Date(list.createdAt),
+          itemIds: list.itemIds ? list.itemIds.split(',') : [],
+        })),
+        items,
+      },
     };
   },
   createList: (list: ListWithoutId) => {

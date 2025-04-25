@@ -3,7 +3,10 @@ import type { ListType, ItemType } from '../../types';
 import { type State, WsContext } from '.';
 
 type Action =
-  | { type: 'SET_INITIAL_STATE'; payload: ListType[] }
+  | {
+      type: 'SET_INITIAL_STATE';
+      payload: { lists: (Omit<ListType, 'items'> & { itemIds: string[] })[]; items: ItemType[] };
+    }
   | { type: 'CREATE_LIST'; payload: Omit<ListType, 'items'> }
   | { type: 'DELETE_LIST'; payload: { listId: string } }
   | { type: 'UPDATE_LIST'; payload: { id: string; title: string } }
@@ -28,16 +31,17 @@ function reducer(state: State, action: Action): State {
       const lists: State['lists'] = new Map();
       const items: State['items'] = new Map();
 
-      for (const list of action.payload) {
+      for (const item of action.payload.items) {
+        items.set(item.id, item);
+      }
+
+      for (const list of action.payload.lists) {
         lists.set(list.id, {
           id: list.id,
-          itemIds: list.items.map(item => item.id),
+          itemIds: list.itemIds,
           title: list.title,
           createdAt: new Date(list.createdAt),
         });
-        for (const item of list.items) {
-          items.set(item.id, item);
-        }
       }
 
       return { lists, items, connectionStatus: 'connected' };
