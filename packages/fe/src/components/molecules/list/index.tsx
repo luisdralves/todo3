@@ -4,7 +4,7 @@ import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { bdcHorizontal, bdcVertical, getBdcHorizontalBorder } from '../../../core/box-drawing-chars';
 import { useWs } from '../../../context/ws';
 import styles from './styles.module.css';
-import { useMemo } from 'react';
+import { useStableList } from '../../../hooks/use-stable-list';
 
 type Props = {
   id: string;
@@ -13,8 +13,8 @@ type Props = {
 
 export const List = ({ listWidthCh, id }: Props) => {
   const [ref] = useAutoAnimate();
-  const { state, deleteList, addItem } = useWs();
-  const list = useMemo(() => state.lists.get(id), [state.lists, id]);
+  const { deleteList, addItem } = useWs();
+  const list = useStableList(id);
 
   if (!list) {
     return null;

@@ -3,11 +3,11 @@ import { Input } from '../../atoms/input';
 import { bdcHorizontal, bdcVertical } from '../../../core/box-drawing-chars';
 import { useWs } from '../../../context/ws';
 import styles from './styles.module.css';
-import { useMemo } from 'react';
+import { useStableItem } from '../../../hooks/use-stable-item';
 
 export const Item = ({ id }: { id: string }) => {
-  const { state, updateItem, deleteItem } = useWs();
-  const item = useMemo(() => state.items.get(id), [state.items, id]);
+  const { updateItem, deleteItem } = useWs();
+  const item = useStableItem(id);
 
   if (!item) {
     return null;

@@ -1,7 +1,6 @@
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { List } from '../../molecules/list';
-import { useWs } from '../../../context/ws';
-import { useMemo } from 'react';
+import { useStableListIds } from '../../../hooks/use-stable-list-ids';
 
 type Props = {
   columns: number;
@@ -10,14 +9,7 @@ type Props = {
 
 export const ListGrid = ({ columns, listWidthCh }: Props) => {
   const [ref] = useAutoAnimate();
-  const { state } = useWs();
-  const listIds = useMemo(
-    () =>
-      Array.from(state.lists.values())
-        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-        .map(list => list.id),
-    [state.lists],
-  );
+  const listIds = useStableListIds();
 
   return (
     <div
