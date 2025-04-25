@@ -4,7 +4,7 @@ import type { ItemType, ListType } from '../../types';
 export type State = {
   lists: Map<string, Omit<ListType, 'items'> & { itemIds: string[] }>;
   items: Map<string, ItemType>;
-  connectionStatus: 'connected' | 'unauthorized' | 'connecting';
+  connectionStatus: 'connected' | 'unauthorized' | 'connecting' | 'disconnected';
 };
 
 export type WsContextType = {
@@ -16,6 +16,7 @@ export type WsContextType = {
   updateItem: (itemId: string, label?: string, checked?: boolean) => void;
   login: (email: string, password: string) => void;
   logout: () => void;
+  connectWebSocket: () => void;
   state: State;
 };
 

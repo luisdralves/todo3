@@ -1,4 +1,4 @@
-import { randomUUID } from 'crypto';
+import { randomUUID } from 'node:crypto';
 import { db } from '.';
 
 type Item = {
@@ -25,6 +25,10 @@ type ListWithoutId = {
   title?: string;
   createdAt?: Date;
 };
+
+db.run(`
+  PRAGMA foreign_keys = ON;
+`);
 
 db.run(`
   CREATE TABLE IF NOT EXISTS lists (
