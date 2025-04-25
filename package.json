@@ -5,7 +5,9 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "bun run --filter '*' dev"
+    "build": "bun run --filter 'fe' build",
+    "dev": "bun run --filter 'fe' dev & bun run --filter 'be' dev",
+    "start": "bun run --filter 'fe' start & bun run --filter 'be' start"
   },
   "devDependencies": {
     "bun-types": "latest",
