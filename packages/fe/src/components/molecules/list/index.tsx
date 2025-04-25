@@ -23,10 +23,10 @@ export const List = ({ listWidthCh, id }: Props) => {
 
   return (
     <div key={list.id} style={{ width: `${listWidthCh}ch`, overflow: 'hidden' }}>
-      <div>{getBdcHorizontalBorder(listWidthCh, 'top')}</div>
+      <div className={styles.border}>{getBdcHorizontalBorder(listWidthCh, 'top')}</div>
 
       <div className={styles.header}>
-        <span>{bdcVertical} </span>
+        <span className={styles.border}>{bdcVertical} </span>
         <Input
           autoFocus={!list.title?.length}
           autoCapitalize='words'
@@ -35,11 +35,13 @@ export const List = ({ listWidthCh, id }: Props) => {
           onChange={({ target }) => updateList(list.id, target.value)}
           style={{ width: `${listWidthCh - 6}ch` }}
         />
-        <Button onClick={() => deleteList(list.id)}> X </Button>
-        <span>{bdcVertical}</span>
+        <Button onClick={() => deleteList(list.id)} className={styles.deleteButton}>
+          {' X '}
+        </Button>
+        <span className={styles.border}>{bdcVertical}</span>
       </div>
 
-      <div>{getBdcHorizontalBorder(listWidthCh, 'middle')}</div>
+      <div className={styles.border}>{getBdcHorizontalBorder(listWidthCh, 'middle')}</div>
 
       <div ref={ref}>
         {list.itemIds.map(itemId => (
@@ -48,22 +50,21 @@ export const List = ({ listWidthCh, id }: Props) => {
       </div>
 
       <div className={styles.addItemRow}>
-        <span>
-          {bdcVertical}
-          {'  '}
-        </span>
-        <Button onClick={() => addItem(list.id)}> + </Button>
+        <span className={styles.border}>{bdcVertical}</span>
+        <Button className={styles.addItemButton} onClick={() => addItem(list.id)}>
+          {'[]'}
+        </Button>
         <span />
-        <span> {bdcVertical}</span>
+        <span className={styles.border}> {bdcVertical}</span>
       </div>
 
       <div className={styles.dateRow}>
-        <span>{bdcVertical} </span>
+        <span className={styles.border}>{bdcVertical} </span>
         <i>{list.createdAt.toLocaleDateString()}</i>
-        <span> {bdcVertical}</span>
+        <span className={styles.border}> {bdcVertical}</span>
       </div>
 
-      <div>{getBdcHorizontalBorder(listWidthCh, 'bottom')}</div>
+      <div className={styles.border}>{getBdcHorizontalBorder(listWidthCh, 'bottom')}</div>
     </div>
   );
 };

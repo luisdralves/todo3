@@ -4,6 +4,7 @@ import { bdcHorizontal, bdcVertical } from '../../../core/box-drawing-chars';
 import { useWs } from '../../../context/ws';
 import styles from './styles.module.css';
 import { useStableItem } from '../../../hooks/use-stable-item';
+import { Checkbox } from '../../atoms/checkbox';
 
 export const Item = ({ id, listWidthCh }: { id: string; listWidthCh: number }) => {
   const { updateItem, deleteItem } = useWs();
@@ -15,11 +16,9 @@ export const Item = ({ id, listWidthCh }: { id: string; listWidthCh: number }) =
 
   return (
     <div className={styles.wrapper}>
-      <span>{bdcVertical}</span>
+      <span className={styles.border}>{bdcVertical}</span>
 
-      <Button onClick={() => updateItem(item.id, undefined, !item.checked)} style={{ width: '3ch' }}>
-        {item.checked ? '✓' : 'O'}
-      </Button>
+      <Checkbox checked={!!item.checked} onChange={() => updateItem(item.id, undefined, !item.checked)} />
 
       <div className={styles.inputWrapper}>
         <Input
@@ -41,9 +40,11 @@ export const Item = ({ id, listWidthCh }: { id: string; listWidthCh: number }) =
         )}
       </div>
 
-      <Button onClick={() => deleteItem(item.id)}> X </Button>
+      <Button className={styles.deleteButton} onClick={() => deleteItem(item.id)}>
+        {' X '}
+      </Button>
 
-      <span>{bdcVertical}</span>
+      <span className={styles.border}>{bdcVertical}</span>
     </div>
   );
 };

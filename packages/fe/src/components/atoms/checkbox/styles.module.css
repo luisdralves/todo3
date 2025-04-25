@@ -1,0 +1,16 @@
+.input {
+  display: none;
+}
+
+.checkButton {
+  width: 3ch;
+  position: relative;
+}
+
+.input:checked + .checkButton::before {
+  content: '✓';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1.1ch;
+}

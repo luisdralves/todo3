@@ -32,7 +32,7 @@ export const LoginPage = ({ widthCh }: { widthCh: number }) => {
           value={password}
           onChange={e => setPassword(e.target.value)}
         />
-        <Button hasBorder onClick={() => login(email, password)}>
+        <Button hasBorder borderColor='#0f0' onClick={() => login(email, password)}>
           Login
         </Button>
       </div>

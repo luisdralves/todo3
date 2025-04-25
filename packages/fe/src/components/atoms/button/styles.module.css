@@ -6,8 +6,20 @@
   background: transparent;
   font-family: inherit;
   padding: 0;
+
+  &:hover {
+    opacity: 0.8;
+  }
+
+  &:active {
+    font-weight: 700;
+  }
 }
 
-.bordered span {
+.bordered > span {
   display: block;
+}
+
+.bordered .border {
+  color: var(--border-color);
 }
