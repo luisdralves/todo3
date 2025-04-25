@@ -9,13 +9,33 @@
 .addItemRow {
   display: grid;
   grid-template-columns: repeat(2, max-content) 1fr max-content;
-
-  button {
-    font-weight: 700;
-  }
 }
 
 .dateRow {
   display: grid;
   grid-template-columns: 1fr max-content max-content;
+
+  i {
+    color: #444;
+  }
+}
+
+.deleteButton {
+  color: #f00;
+}
+
+.addItemButton {
+  color: #0f0;
+  position: relative;
+  width: 3ch;
+
+  &::before {
+    content: '+';
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.border {
+  color: #888;
 }

@@ -9,7 +9,7 @@ export const DisconnectedPage = () => {
     <>
       <h2 className={styles.title}>Disconnected</h2>
 
-      <Button className={styles.button} hasBorder onClick={() => connectWebSocket()}>
+      <Button className={styles.button} hasBorder borderColor='#0f0' onClick={() => connectWebSocket()}>
         Retry
       </Button>
     </>

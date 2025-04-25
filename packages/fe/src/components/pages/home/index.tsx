@@ -9,11 +9,11 @@ export const HomePage = ({ columns, widthCh }: { columns: number; widthCh: numbe
   return (
     <>
       <div className={styles.actions}>
-        <Button hasBorder onClick={addList}>
+        <Button hasBorder borderColor='#0f0' onClick={addList}>
           Add list
         </Button>
 
-        <Button hasBorder onClick={logout}>
+        <Button hasBorder borderColor='#f00' onClick={logout}>
           Logout
         </Button>
       </div>
