@@ -1,3 +1,4 @@
 node_modules
 *.local
 packages/be/db.sqlite
+up.sh

@@ -21,6 +21,7 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
 
   const logout = useCallback(() => {
     send({ action: 'logout' });
+    document.cookie = 'auth_token=; path=/;';
   }, [send]);
 
   const addList = useCallback(() => {
