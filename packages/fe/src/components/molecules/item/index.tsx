@@ -7,7 +7,7 @@ import { useStableItem } from '../../../hooks/use-stable-item';
 import { Checkbox } from '../../atoms/checkbox';
 
 export const Item = ({ id, listWidthCh }: { id: string; listWidthCh: number }) => {
-  const { updateItem, deleteItem } = useWs();
+  const { updateItem, deleteItem, addItem } = useWs();
   const item = useStableItem(id);
 
   if (!item) {
@@ -27,7 +27,8 @@ export const Item = ({ id, listWidthCh }: { id: string; listWidthCh: number }) =
           type='text'
           value={item.label}
           onChange={({ target }) => updateItem(item.id, target.value)}
-          style={{ width: `${listWidthCh - 8}ch` }}
+          onKeyDown={e => e.key === 'Enter' && addItem(item.listId)}
+          style={{ width: `${listWidthCh - (item.checked ? 8 : 5)}ch` }}
         />
 
         {!!item.checked && (
@@ -40,9 +41,11 @@ export const Item = ({ id, listWidthCh }: { id: string; listWidthCh: number }) =
         )}
       </div>
 
-      <Button className={styles.deleteButton} onClick={() => deleteItem(item.id)}>
-        {' X '}
-      </Button>
+      {!!item.checked && (
+        <Button className={styles.deleteButton} onClick={() => deleteItem(item.id)}>
+          {' X '}
+        </Button>
+      )}
 
       <span className={styles.border}>{bdcVertical}</span>
     </div>
