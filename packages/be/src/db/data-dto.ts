@@ -37,14 +37,15 @@ db.run(`
 export const dataDTO = {
   getState: () => {
     const listsQuery = db.query(`
-      SELECT 
+      SELECT
         l.id,
         l.title,
         l.createdAt,
-        GROUP_CONCAT(i.id) as itemIds
+        (
+          SELECT GROUP_CONCAT(id)
+          FROM (SELECT id FROM items WHERE listId = l.id ORDER BY rowid ASC)
+        ) as itemIds
       FROM lists l
-      LEFT JOIN items i ON i.listId = l.id
-      GROUP BY l.id, l.title, l.createdAt
       ORDER BY l.createdAt DESC
     `);
 
