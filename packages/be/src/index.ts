@@ -2,13 +2,13 @@ import { Elysia, t } from 'elysia';
 import { userDTO } from './db/user-dto';
 import { jwtConfig } from './jwt.config';
 import { randomUUID } from 'node:crypto';
-import { dataDTO } from './db/data-dto';
 import { open } from './websocket/open';
 import { login, loginBody } from './websocket/login';
 import { logout, logoutBody } from './websocket/logout';
 import { createList, createListBody } from './websocket/create-list';
 import { updateList, updateListBody } from './websocket/update-list';
 import { deleteList, deleteListBody } from './websocket/delete-list';
+import { cleanupList, cleanupListBody } from './websocket/cleanup-list';
 import { createItem, createItemBody } from './websocket/create-item';
 import { updateItem, updateItemBody } from './websocket/update-item';
 import { deleteItem, deleteItemBody } from './websocket/delete-item';
@@ -19,7 +19,7 @@ const app = new Elysia()
   .use(jwtConfig)
   .derive(async ({ cookie, jwt_auth }) => {
     const token = cookie.auth_token?.value;
-    if (!token || !validTokens.has(token)) return { user: null };
+    if (!token) return { user: null, sessionId: null };
 
     const user = await jwt_auth.verify(token);
     return { user, token };
@@ -71,6 +71,7 @@ const app = new Elysia()
       createListBody,
       deleteListBody,
       updateListBody,
+      cleanupListBody,
       createItemBody,
       updateItemBody,
       deleteItemBody,
@@ -116,6 +117,12 @@ const app = new Elysia()
         }
         case 'delete-list': {
           const changes = deleteList({ message });
+          ws.publish('todo-updates', JSON.stringify(changes));
+          break;
+        }
+        case 'cleanup-list': {
+          const changes = cleanupList({ message });
+          ws.send(JSON.stringify(changes));
           ws.publish('todo-updates', JSON.stringify(changes));
           break;
         }

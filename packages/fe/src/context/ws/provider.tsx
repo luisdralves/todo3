@@ -43,6 +43,13 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
     [send],
   );
 
+  const cleanupList = useCallback(
+    (listId: string) => {
+      send({ action: 'cleanup-list', listId });
+    },
+    [send],
+  );
+
   const addItem = useCallback(
     (listId: string) => {
       send({ action: 'create-item', listId });
@@ -106,13 +113,15 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
             case 'create-list':
             case 'update-list':
             case 'delete-list':
+            case 'cleanup-list':
             case 'create-item':
             case 'update-item':
             case 'delete-item':
               dispatch(data);
-              break;
+              return;
             default:
               console.warn('ws message unknown action', data);
+              return;
           }
         }
         console.warn('ws message unparsed', data);
@@ -141,6 +150,7 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
         addList,
         deleteList,
         updateList,
+        cleanupList,
         addItem,
         deleteItem,
         updateItem,
