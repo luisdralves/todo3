@@ -1,5 +1,6 @@
 import { Elysia, t } from 'elysia';
 import { userDTO } from './db/user-dto';
+import { sessionDTO } from './db/session-dto';
 import { jwtConfig } from './jwt.config';
 import { randomUUID } from 'node:crypto';
 import { open } from './websocket/open';
@@ -13,16 +14,22 @@ import { createItem, createItemBody } from './websocket/create-item';
 import { updateItem, updateItemBody } from './websocket/update-item';
 import { deleteItem, deleteItemBody } from './websocket/delete-item';
 
-const validTokens = new Set<string>();
-
 const app = new Elysia()
   .use(jwtConfig)
   .derive(async ({ cookie, jwt_auth }) => {
     const token = cookie.auth_token?.value;
-    if (!token) return { user: null, sessionId: null };
+    if (!token) return { userId: null, sessionId: null };
 
-    const user = await jwt_auth.verify(token);
-    return { user, token };
+    const payload = await jwt_auth.verify(token);
+    if (!payload || typeof payload.sessionId !== 'string' || typeof payload.id !== 'string') {
+      return { userId: null, sessionId: null };
+    }
+
+    if (!sessionDTO.isValidSession(payload.sessionId, payload.id)) {
+      return { userId: null, sessionId: null };
+    }
+
+    return { userId: payload.id, sessionId: payload.sessionId };
   })
   .post(
     '/signup',
@@ -41,12 +48,13 @@ const app = new Elysia()
 
       if (!newUser) return error(400, 'Problems creating user');
 
+      const sessionId = randomUUID();
       const token = await jwt_auth.sign({
         id: newUser.id,
-        sessionId: randomUUID(),
+        sessionId,
       });
 
-      validTokens.add(token);
+      sessionDTO.createSession(sessionId, newUser.id);
 
       cookie.auth_token.set({
         value: token,
@@ -86,12 +94,12 @@ const app = new Elysia()
       ws.send(JSON.stringify(result));
     },
     message(ws, message) {
-      if (!ws.data.user || !ws.data.token) {
+      if (!ws.data.userId) {
         ws.send(JSON.stringify({ status: 'unauthorized' }));
 
         switch (message.action) {
           case 'login': {
-            login({ data: ws.data, message, validTokens }).then(result => ws.send(JSON.stringify(result)));
+            login({ data: ws.data, message }).then(result => ws.send(JSON.stringify(result)));
             break;
           }
         }
@@ -101,7 +109,7 @@ const app = new Elysia()
 
       switch (message.action) {
         case 'logout': {
-          ws.send(JSON.stringify(logout({ data: ws.data, message, validTokens })));
+          ws.send(JSON.stringify(logout({ data: ws.data })));
           break;
         }
         case 'create-list': {

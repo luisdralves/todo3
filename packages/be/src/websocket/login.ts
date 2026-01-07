@@ -1,5 +1,6 @@
 import { t, type Static } from 'elysia';
 import { userDTO } from '../db/user-dto';
+import { sessionDTO } from '../db/session-dto';
 import { randomUUID } from 'node:crypto';
 
 export const loginBody = t.Object({
@@ -13,10 +14,9 @@ export type LoginBody = Static<typeof loginBody>;
 type Args = {
   data: { jwt_auth: { sign: (payload: any) => Promise<string> } };
   message: LoginBody;
-  validTokens: Set<string>;
 };
 
-export const login = async ({ data, message, validTokens }: Args) => {
+export const login = async ({ data, message }: Args) => {
   const foundUser = userDTO.findUserByEmail(message.email);
 
   if (!foundUser) {
@@ -29,12 +29,13 @@ export const login = async ({ data, message, validTokens }: Args) => {
     return { error: 'password is incorrect' };
   }
 
+  const sessionId = randomUUID();
   const token = await data.jwt_auth.sign({
     id: foundUser.id,
-    sessionId: randomUUID(),
+    sessionId,
   });
 
-  validTokens.add(token);
+  sessionDTO.createSession(sessionId, foundUser.id);
 
   return { status: 'connected' as const, token };
 };
