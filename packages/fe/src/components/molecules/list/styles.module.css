@@ -24,6 +24,10 @@
   color: #f00;
 }
 
+.clearButton {
+  color: #ff0;
+}
+
 .addItemButton {
   color: #0f0;
   position: relative;

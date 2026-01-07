@@ -11,6 +11,7 @@ export type WsContextType = {
   addList: () => void;
   deleteList: (listId: string) => void;
   updateList: (listId: string, title?: string) => void;
+  cleanupList: (listId: string) => void;
   addItem: (listId: string) => void;
   deleteItem: (itemId: string) => void;
   updateItem: (itemId: string, label?: string, checked?: boolean) => void;

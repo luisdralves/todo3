@@ -14,8 +14,10 @@ type Props = {
 
 export const List = ({ listWidthCh, id }: Props) => {
   const [ref] = useAutoAnimate();
-  const { deleteList, addItem, updateList } = useWs();
+  const { deleteList, addItem, updateList, cleanupList, state } = useWs();
   const list = useStableList(id);
+
+  const hasCheckedItems = list?.itemIds.some(id => state.items.get(id)?.checked);
 
   if (!list) {
     return null;
@@ -33,8 +35,13 @@ export const List = ({ listWidthCh, id }: Props) => {
           type='text'
           value={list.title}
           onChange={({ target }) => updateList(list.id, target.value)}
-          style={{ width: `${listWidthCh - 6}ch` }}
+          style={{ width: `${listWidthCh - (hasCheckedItems ? 13 : 6)}ch` }}
         />
+        {hasCheckedItems && (
+          <Button onClick={() => cleanupList(list.id)} className={styles.clearButton}>
+            [clear]
+          </Button>
+        )}
         <Button onClick={() => deleteList(list.id)} className={styles.deleteButton}>
           {' X '}
         </Button>

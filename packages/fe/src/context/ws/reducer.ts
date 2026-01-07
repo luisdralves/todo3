@@ -93,6 +93,26 @@ export function reducer(state: State, action: Action): State {
       return { ...state, items };
     }
 
+    case 'cleanup-list': {
+      const items = new Map(state.items);
+      const lists = new Map(state.lists);
+      const list = lists.get(action.listId);
+
+      if (list) {
+        const remainingItemIds = list.itemIds.filter(id => {
+          const item = items.get(id);
+          if (item?.checked) {
+            items.delete(id);
+            return false;
+          }
+          return true;
+        });
+        lists.set(action.listId, { ...list, itemIds: remainingItemIds });
+      }
+
+      return { ...state, items, lists };
+    }
+
     default:
       return state;
   }

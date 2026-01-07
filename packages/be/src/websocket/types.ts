@@ -3,6 +3,7 @@ import type { logout, LogoutBody } from './logout';
 import type { createList, CreateListBody } from './create-list';
 import type { updateList, UpdateListBody } from './update-list';
 import type { deleteList, DeleteListBody } from './delete-list';
+import type { cleanupList, CleanupListBody } from './cleanup-list';
 import type { createItem, CreateItemBody } from './create-item';
 import type { updateItem, UpdateItemBody } from './update-item';
 import type { deleteItem, DeleteItemBody } from './delete-item';
@@ -37,6 +38,11 @@ export type DeleteList = {
   response: ReturnType<typeof deleteList>;
 };
 
+export type CleanupList = {
+  body: CleanupListBody;
+  response: ReturnType<typeof cleanupList>;
+};
+
 export type CreateItem = {
   body: CreateItemBody;
   response: ReturnType<typeof createItem>;
@@ -56,6 +62,7 @@ export type CrudBody =
   | CreateList['body']
   | UpdateList['body']
   | DeleteList['body']
+  | CleanupList['body']
   | CreateItem['body']
   | UpdateItem['body']
   | DeleteItem['body'];
@@ -64,6 +71,7 @@ export type CrudResponse =
   | CreateList['response']
   | UpdateList['response']
   | DeleteList['response']
+  | CleanupList['response']
   | CreateItem['response']
   | UpdateItem['response']
   | DeleteItem['response'];

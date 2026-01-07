@@ -110,6 +110,10 @@ export const dataDTO = {
     query.run({ $id: id });
     return { action: 'delete-list' as const, listId: id };
   },
+  cleanupList: (listId: string) => {
+    db.query('DELETE FROM items WHERE listId = $listId AND checked = 1').run({ $listId: listId });
+    return { action: 'cleanup-list' as const, listId };
+  },
   deleteItem: (id: string) => {
     const query = db.query('DELETE FROM items WHERE id = $id');
     query.run({ $id: id });
