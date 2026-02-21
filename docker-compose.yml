@@ -1,0 +1,30 @@
+name: todo3
+
+services:
+  fe:
+    build:
+      context: .
+      target: frontend
+      args:
+        PUBLIC_WS_URL: ${PUBLIC_WS_URL}
+        PUBLIC_BOX_DRAWING_CHARS: ${PUBLIC_BOX_DRAWING_CHARS:-─│┌┐└┘├┤}
+    ports:
+      - '${FE_PORT}:4173'
+    environment:
+      HOST: ${HOST}
+    restart: unless-stopped
+
+  be:
+    build:
+      context: .
+      target: backend
+    ports:
+      - '${BE_PORT}:3000'
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      SIGNUP_SECRET: ${SIGNUP_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      DB_PATH: /data/db.sqlite
+    volumes:
+      - ${DATA_DIR:-./data}:/data
+    restart: unless-stopped

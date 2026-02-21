@@ -13,7 +13,6 @@ export default ({ mode }: { mode: string }) => {
     },
     preview: {
       allowedHosts: [env.HOST!],
-      port: Number(env.PORT!),
     },
   });
 };
