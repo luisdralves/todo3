@@ -1,19 +1,6 @@
 name: todo3
 
 services:
-  fe:
-    build:
-      context: .
-      target: frontend
-      args:
-        PUBLIC_WS_URL: ${PUBLIC_WS_URL}
-        PUBLIC_BOX_DRAWING_CHARS: ${PUBLIC_BOX_DRAWING_CHARS:-─│┌┐└┘├┤}
-    ports:
-      - '${FE_PORT}:4173'
-    environment:
-      HOST: ${HOST}
-    restart: unless-stopped
-
   be:
     build:
       context: .
