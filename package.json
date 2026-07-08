@@ -6,8 +6,8 @@
   ],
   "scripts": {
     "build": "bun run --filter 'fe' build",
-    "dev": "bun run --filter 'fe' dev & bun run --filter 'be' dev",
-    "start": "bun run --filter 'fe' start & bun run --filter 'be' start"
+    "dev": "docker compose -f docker-compose.dev.yml up",
+    "start": "docker compose up"
   },
   "devDependencies": {
     "bun-types": "latest",
