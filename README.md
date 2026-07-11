@@ -6,6 +6,8 @@ Visually, this is an attempt at replicating lovely TUI aesthetics on the web. It
 
 Functionally, it's a real-time collaborative todo list, exclusively via WebSockets with optimistic updates. No REST here, not even for authentication. Whether or not this is a good idea remains to be seen.
 
+Numerically, it's `todo3`. Do not ask about `todo1` and `todo2`.
+
 ## Tech Stack
 
 - **Frontend**: React, Vite

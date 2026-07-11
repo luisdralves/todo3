@@ -16,6 +16,7 @@ export type WsContextType = {
   deleteItem: (itemId: string) => void;
   updateItem: (itemId: string, label?: string, checked?: boolean) => void;
   login: (email: string, password: string) => void;
+  demoLogin: () => void;
   logout: () => void;
   connectWebSocket: () => void;
   state: State;

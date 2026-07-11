@@ -7,7 +7,7 @@ import styles from './styles.module.css';
 export const LoginPage = ({ widthCh }: { widthCh: number }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { login } = useWs();
+  const { login, demoLogin } = useWs();
 
   return (
     <>
@@ -34,6 +34,10 @@ export const LoginPage = ({ widthCh }: { widthCh: number }) => {
         />
         <Button hasBorder borderColor='#0f0' onClick={() => login(email, password)}>
           Login
+        </Button>
+
+        <Button hasBorder borderColor='#0ff' onClick={demoLogin}>
+          Try the demo
         </Button>
       </div>
     </>

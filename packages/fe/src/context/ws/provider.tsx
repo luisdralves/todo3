@@ -19,6 +19,10 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
     [send],
   );
 
+  const demoLogin = useCallback(() => {
+    send({ action: 'demo-login' });
+  }, [send]);
+
   const logout = useCallback(() => {
     send({ action: 'logout' });
     document.cookie = 'auth_token=; path=/;';
@@ -93,6 +97,11 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
         const data = JSON.parse(event.data) as Action | AuthResponse;
         console.log('ws message', data);
 
+        if ((data as { status?: string }).status === 'rate-limited') {
+          console.warn('ws rate limited');
+          return;
+        }
+
         if ('status' in data && data.status) {
           dispatch(data);
 
@@ -157,6 +166,7 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
         updateItem,
         state,
         login,
+        demoLogin,
         logout,
         connectWebSocket,
       }}

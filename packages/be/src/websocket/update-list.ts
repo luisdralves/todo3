@@ -13,10 +13,11 @@ export type UpdateListBody = Static<typeof updateListBody>;
 
 type Args = {
   message: UpdateListBody;
+  boardId: string;
 };
 
-export const updateList = ({ message }: Args) => {
-  return dataDTO.updateList(message.list.id, {
+export const updateList = ({ message, boardId }: Args) => {
+  return dataDTO.updateList(boardId, message.list.id, {
     title: message.list.title,
   });
 };

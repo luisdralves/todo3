@@ -3,14 +3,17 @@
   "version": "0.0.0",
   "scripts": {
     "dev": "bun run --watch src/index.ts",
-    "start": "bun run src/index.ts"
+    "start": "bun run src/index.ts",
+    "typecheck": "tsc --noEmit"
   },
   "exports": {
     "./websocket/types": "./src/websocket/types.ts"
   },
   "dependencies": {
     "@elysiajs/jwt": "^1.2.0",
-    "elysia": "^1.2.25"
+    "elysia": "^1.2.25",
+    "ipaddr.js": "^2.4.0",
+    "lru-cache": "^11.5.2"
   },
   "devDependencies": {
     "@types/bun": "^1.2.10"

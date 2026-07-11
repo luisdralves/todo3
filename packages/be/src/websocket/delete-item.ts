@@ -10,8 +10,9 @@ export type DeleteItemBody = Static<typeof deleteItemBody>;
 
 type Args = {
   message: DeleteItemBody;
+  boardId: string;
 };
 
-export const deleteItem = ({ message }: Args) => {
-  return dataDTO.deleteItem(message.itemId);
+export const deleteItem = ({ message, boardId }: Args) => {
+  return dataDTO.deleteItem(boardId, message.itemId);
 };

@@ -1,4 +1,5 @@
 import type { login, LoginBody } from './login';
+import type { demoLogin, DemoLoginBody } from './demo-login';
 import type { logout, LogoutBody } from './logout';
 import type { createList, CreateListBody } from './create-list';
 import type { updateList, UpdateListBody } from './update-list';
@@ -16,6 +17,11 @@ export type Open = {
 export type Login = {
   body: LoginBody;
   response: Awaited<ReturnType<typeof login>>;
+};
+
+export type DemoLogin = {
+  body: DemoLoginBody;
+  response: Awaited<ReturnType<typeof demoLogin>>;
 };
 
 export type Logout = {
@@ -66,13 +72,14 @@ export type CrudBody =
   | CreateItem['body']
   | UpdateItem['body']
   | DeleteItem['body'];
-export type AuthBody = Login['body'] | Logout['body'];
-export type CrudResponse =
+export type AuthBody = Login['body'] | DemoLogin['body'] | Logout['body'];
+export type CrudResponse = NonNullable<
   | CreateList['response']
   | UpdateList['response']
   | DeleteList['response']
   | CleanupList['response']
   | CreateItem['response']
   | UpdateItem['response']
-  | DeleteItem['response'];
-export type AuthResponse = Login['response'] | Logout['response'];
+  | DeleteItem['response']
+>;
+export type AuthResponse = Login['response'] | DemoLogin['response'] | Logout['response'];

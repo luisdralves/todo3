@@ -14,10 +14,11 @@ export type UpdateItemBody = Static<typeof updateItemBody>;
 
 type Args = {
   message: UpdateItemBody;
+  boardId: string;
 };
 
-export const updateItem = ({ message }: Args) => {
-  return dataDTO.updateItem(message.item.id, {
+export const updateItem = ({ message, boardId }: Args) => {
+  return dataDTO.updateItem(boardId, message.item.id, {
     label: message.item.label,
     checked: message.item.checked,
   });

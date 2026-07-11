@@ -10,8 +10,9 @@ export type CleanupListBody = Static<typeof cleanupListBody>;
 
 type Args = {
   message: CleanupListBody;
+  boardId: string;
 };
 
-export const cleanupList = ({ message }: Args) => {
-  return dataDTO.cleanupList(message.listId);
+export const cleanupList = ({ message, boardId }: Args) => {
+  return dataDTO.cleanupList(boardId, message.listId);
 };

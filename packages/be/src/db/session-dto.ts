@@ -1,13 +1,5 @@
 import { db } from '.';
 
-db.run(`
-  CREATE TABLE IF NOT EXISTS sessions (
-    sessionId TEXT PRIMARY KEY,
-    userId TEXT NOT NULL,
-    FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
-  )
-`);
-
 export const sessionDTO = {
   createSession: (sessionId: string, userId: string) => {
     db.query('INSERT INTO sessions (sessionId, userId) VALUES ($sessionId, $userId)').run({
@@ -27,5 +19,8 @@ export const sessionDTO = {
       $sessionId: sessionId,
       $userId: userId,
     });
+  },
+  deleteUserSessions: (userId: string) => {
+    db.query('DELETE FROM sessions WHERE userId = $userId').run({ $userId: userId });
   },
 };

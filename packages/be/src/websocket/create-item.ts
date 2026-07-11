@@ -16,10 +16,11 @@ export type CreateItemBody = Static<typeof createItemBody>;
 
 type Args = {
   message: CreateItemBody;
+  boardId: string;
 };
 
-export const createItem = ({ message }: Args) => {
-  return dataDTO.createItem({
+export const createItem = ({ message, boardId }: Args) => {
+  return dataDTO.createItem(boardId, {
     listId: message.listId,
     label: message.item?.label,
     checked: message.item?.checked,

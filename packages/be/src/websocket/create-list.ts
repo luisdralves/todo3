@@ -14,10 +14,11 @@ export type CreateListBody = Static<typeof createListBody>;
 
 type Args = {
   message: CreateListBody;
+  boardId: string;
 };
 
-export const createList = ({ message }: Args) => {
-  return dataDTO.createList({
+export const createList = ({ message, boardId }: Args) => {
+  return dataDTO.createList(boardId, {
     title: message.list?.title,
   });
 };
