@@ -2,6 +2,7 @@ import { t, type Static } from 'elysia';
 import { sessionDTO } from '../db/session-dto';
 import { randomUUID } from 'node:crypto';
 import { DEMO_USER_ID } from '../db/constants';
+import { issueLoginTicket } from '../login-tickets';
 
 export const demoLoginBody = t.Object({
   action: t.Literal('demo-login'),
@@ -22,5 +23,5 @@ export const demoLogin = async ({ data }: Args) => {
 
   sessionDTO.createSession(sessionId, DEMO_USER_ID);
 
-  return { status: 'connected' as const, token };
+  return { status: 'connected' as const, ticket: issueLoginTicket(token) };
 };

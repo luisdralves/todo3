@@ -10,8 +10,8 @@
     "./websocket/types": "./src/websocket/types.ts"
   },
   "dependencies": {
-    "@elysiajs/jwt": "^1.2.0",
-    "elysia": "^1.2.25",
+    "@elysiajs/jwt": "^1.4.2",
+    "elysia": "^1.4.33",
     "ipaddr.js": "^2.4.0",
     "lru-cache": "^11.5.2"
   },

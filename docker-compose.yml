@@ -11,6 +11,7 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       SIGNUP_SECRET: ${SIGNUP_SECRET}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
+      APP_ORIGIN: ${APP_ORIGIN}
       DB_PATH: /data/db.sqlite
     volumes:
       - ${DATA_DIR:-./data}:/data

@@ -47,6 +47,7 @@ docker compose up --build
 | `FE_PORT`                  | Frontend port (external)                                                                                                                                 |
 | `BE_PORT`                  | Backend port (external)                                                                                                                                  |
 | `JWT_SECRET`               | Secret for JWT signing                                                                                                                                   |
-| `SIGNUP_SECRET`            | Required for user registration                                                                                                                           |
+| `SIGNUP_SECRET`            | Required for user registration; signup is disabled when empty                                                                                            |
 | `ADMIN_EMAIL`              | Contact email for signup errors                                                                                                                          |
+| `APP_ORIGIN`               | Origin the frontend is served from (e.g. `https://todo.example.com`); WebSocket upgrades from any other origin are rejected                              |
 | `DB_PATH`                  | Path to SQLite database                                                                                                                                  |

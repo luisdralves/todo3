@@ -7,6 +7,7 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
   const wsRef = useRef<WebSocket | null>(null);
   const [state, dispatch] = useReducer(reducer, initialState);
   const connectionStatusRef = useRef(state.connectionStatus);
+  const loginTicketRef = useRef<string | null>(null);
 
   const send = useCallback((body: CrudBody | AuthBody) => {
     wsRef.current?.send(JSON.stringify(body));
@@ -25,7 +26,6 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
 
   const logout = useCallback(() => {
     send({ action: 'logout' });
-    document.cookie = 'auth_token=; path=/;';
   }, [send]);
 
   const addList = useCallback(() => {
@@ -80,7 +80,13 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
 
   const connectWebSocket = useCallback(() => {
     dispatch({ status: 'connecting' });
-    const ws = new WebSocket(import.meta.env.PUBLIC_WS_URL!);
+
+    const url = new URL(import.meta.env.PUBLIC_WS_URL!);
+    if (loginTicketRef.current) {
+      url.searchParams.set('ticket', loginTicketRef.current);
+      loginTicketRef.current = null;
+    }
+    const ws = new WebSocket(url);
 
     if (wsRef.current) {
       wsRef.current.close();
@@ -105,8 +111,8 @@ export const WsProvider = ({ children }: { children: React.ReactNode }) => {
         if ('status' in data && data.status) {
           dispatch(data);
 
-          if (data.status === 'connected' && 'token' in data) {
-            document.cookie = `auth_token=${data.token}; path=/; secure;`;
+          if (data.status === 'connected' && 'ticket' in data) {
+            loginTicketRef.current = data.ticket;
           }
 
           if (data.status !== connectionStatusRef.current) {

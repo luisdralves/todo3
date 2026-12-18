@@ -4,8 +4,9 @@ import { sessionDTO } from './db/session-dto';
 import { dataDTO } from './db/data-dto';
 import { resetDemoBoard, seedDemoBoardIfEmpty } from './db/demo-seed';
 import { DEMO_BOARD_ID, DEMO_USER_ID } from './db/constants';
-import { jwtConfig } from './jwt.config';
-import { randomUUID } from 'node:crypto';
+import { authCookieOptions, jwtConfig } from './jwt.config';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import { redeemLoginTicket } from './login-tickets';
 import { open } from './websocket/open';
 import { login, loginBody } from './websocket/login';
 import { demoLogin, demoLoginBody } from './websocket/demo-login';
@@ -21,51 +22,72 @@ import { SlidingWindowRateLimiter, normalizeClientKey } from './rate-limit';
 
 const topicFor = (boardId: string) => `todo-updates:${boardId}`;
 
+if (!process.env.APP_ORIGIN) throw new Error('APP_ORIGIN must be set to the origin the frontend is served from');
+const APP_ORIGIN = new URL(process.env.APP_ORIGIN).origin;
+
+const sha256 = (value: string) => createHash('sha256').update(value).digest();
+
+// Hashing both sides gives equal-length buffers, so timingSafeEqual neither throws nor leaks the secret's length.
+const isSignupAuthorized = (authorization: string | undefined) => {
+  const secret = process.env.SIGNUP_SECRET;
+  if (!secret || !authorization) return false;
+  return timingSafeEqual(sha256(authorization), sha256(secret));
+};
+
 const RATE_LIMIT_MAX_KEYS = 10_000;
 
 const unauthLimiter = new SlidingWindowRateLimiter(20, 60_000, RATE_LIMIT_MAX_KEYS);
 const demoWriteLimiter = new SlidingWindowRateLimiter(100, 10_000, RATE_LIMIT_MAX_KEYS);
+const signupLimiter = new SlidingWindowRateLimiter(10, 60 * 60_000, RATE_LIMIT_MAX_KEYS);
 
 const app = new Elysia()
   .use(jwtConfig)
-  .derive(async ({ cookie, jwt_auth, headers, server, request }) => {
+  .derive(async ({ cookie, jwt_auth, headers, server, request, query }) => {
     // Trusted reverse proxy, so the real client IP is the last X-Forwarded-For entry.
     const forwardedFor = headers['x-forwarded-for'];
     const rawIp = forwardedFor
       ? forwardedFor.split(',').pop()!.trim()
       : (server?.requestIP(request)?.address ?? 'unknown');
     const clientIp = normalizeClientKey(rawIp);
+    const unauthenticated = { userId: null, sessionId: null, boardId: null, clientIp };
 
-    const token = cookie.auth_token?.value;
-    if (!token) return { userId: null, sessionId: null, boardId: null, clientIp };
+    const ticketToken = typeof query.ticket === 'string' ? redeemLoginTicket(query.ticket) : undefined;
+    if (ticketToken) cookie.auth_token.set({ value: ticketToken, ...authCookieOptions });
+
+    const token = ticketToken ?? cookie.auth_token.value;
+    if (typeof token !== 'string' || !token) return unauthenticated;
 
     const payload = await jwt_auth.verify(token);
-    if (!payload || typeof payload.sessionId !== 'string' || typeof payload.id !== 'string') {
-      return { userId: null, sessionId: null, boardId: null, clientIp };
-    }
-
-    if (!sessionDTO.isValidSession(payload.sessionId, payload.id)) {
-      return { userId: null, sessionId: null, boardId: null, clientIp };
+    if (
+      !payload ||
+      typeof payload.sessionId !== 'string' ||
+      typeof payload.id !== 'string' ||
+      !sessionDTO.isValidSession(payload.sessionId, payload.id)
+    ) {
+      cookie.auth_token.remove();
+      return unauthenticated;
     }
 
     return { userId: payload.id, sessionId: payload.sessionId, boardId: userDTO.findBoardId(payload.id), clientIp };
   })
   .post(
     '/signup',
-    async ({ body, headers, error, jwt_auth, cookie }) => {
-      if (headers.authorization !== process.env.SIGNUP_SECRET)
-        return error(403, `Request an account at ${process.env.ADMIN_EMAIL}`);
+    async ({ body, headers, status, jwt_auth, cookie, clientIp }) => {
+      if (!signupLimiter.allow(clientIp, Date.now())) return status(429, 'Too many signup attempts');
+
+      if (!isSignupAuthorized(headers.authorization))
+        return status(403, `Request an account at ${process.env.ADMIN_EMAIL}`);
 
       const foundUser = userDTO.findUserByEmail(body.email);
 
-      if (foundUser) return error(400, 'User already exists');
+      if (foundUser) return status(400, 'User already exists');
 
       const newUser = await userDTO.createUser({
         email: body.email,
         password: body.password,
       });
 
-      if (!newUser) return error(400, 'Problems creating user');
+      if (!newUser) return status(400, 'Problems creating user');
 
       const sessionId = randomUUID();
       const token = await jwt_auth.sign({
@@ -75,12 +97,7 @@ const app = new Elysia()
 
       sessionDTO.createSession(sessionId, newUser.id);
 
-      cookie.auth_token.set({
-        value: token,
-        httpOnly: true,
-        secure: true,
-        path: '/',
-      });
+      cookie.auth_token.set({ value: token, ...authCookieOptions });
 
       return { success: true };
     },
@@ -92,6 +109,9 @@ const app = new Elysia()
     },
   )
   .ws('/ws', {
+    beforeHandle({ headers, status }) {
+      if (headers.origin !== APP_ORIGIN) return status(403);
+    },
     body: t.Union([
       loginBody,
       demoLoginBody,

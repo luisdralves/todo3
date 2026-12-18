@@ -18,12 +18,14 @@ jobs:
         - /opt/todo3:/deploy
     steps:
       - name: Install dependencies
-        run: apk add --no-cache git bash curl nodejs
+        run: apk add --no-cache git bash nodejs libgcc libstdc++
 
+      # Keep in step with the oven/bun tag in the Dockerfile.
       - name: Install Bun
         run: |
-          curl -fsSL https://bun.sh/install | bash
-          ln -s /root/.bun/bin/bun /usr/local/bin/bun
+          container=$(docker create oven/bun:1.4.5-alpine)
+          docker cp "$container":/usr/local/bin/bun /usr/local/bin/bun
+          docker rm "$container"
 
       - uses: actions/checkout@v4
 
@@ -55,8 +57,15 @@ jobs:
           JWT_SECRET=${{ secrets.JWT_SECRET }}
           SIGNUP_SECRET=${{ secrets.SIGNUP_SECRET }}
           ADMIN_EMAIL=${{ vars.ADMIN_EMAIL }}
+          APP_ORIGIN=${{ vars.APP_ORIGIN }}
           DATA_DIR=/opt/todo3/data
           EOF
+
+      # /deploy/data is the host's /opt/todo3/data; the backend runs as the image's bun user (1000:1000).
+      - name: Make data dir writable by the backend
+        run: |
+          mkdir -p /deploy/data
+          chown -R 1000:1000 /deploy/data
 
       - name: Build and deploy backend
         working-directory: /deploy/build

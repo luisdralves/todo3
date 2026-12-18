@@ -26,4 +26,5 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       SIGNUP_SECRET: ${SIGNUP_SECRET}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@localhost}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:5173}
       DB_PATH: /app/${DB_PATH}
